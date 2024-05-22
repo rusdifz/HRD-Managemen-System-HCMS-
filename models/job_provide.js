@@ -1,0 +1,26 @@
+'use strict';
+const {
+  Model
+} = require('sequelize');
+module.exports = (sequelize, DataTypes) => {
+  class job_provide extends Model {
+    /**
+     * Helper method for defining associations.
+     * This method is not a part of Sequelize lifecycle.
+     * The `models/index` file will call this method automatically.
+     */
+    static associate(models) {
+      job_provide.hasMany(models.job_post, { foreignKey: 'job_provider_id' })
+      job_provide.hasMany(models.document_tracking, { foreignKey: 'job_provider_id' })
+      // define association here
+    }
+  }
+  job_provide.init({
+    name: DataTypes.STRING,
+  }, {
+    sequelize,
+    modelName: 'job_provider',
+    freezeTableName: true
+  });
+  return job_provide;
+};

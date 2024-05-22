@@ -1,0 +1,28 @@
+'use strict';
+const {
+  Model
+} = require('sequelize');
+module.exports = (sequelize, DataTypes) => {
+  class document_tracking extends Model {
+    /**
+     * Helper method for defining associations.
+     * This method is not a part of Sequelize lifecycle.
+     * The `models/index` file will call this method automatically.
+     */
+    static associate(models) {
+      document_tracking.belongsTo(models.job_provider, { foreignKey: 'job_provider_id', as: 'datas_job_provider' })
+    }
+  }
+  document_tracking.init({
+    job_provider_id: DataTypes.STRING,
+    batch_remuneration_id: DataTypes.STRING,
+    employee_id: DataTypes.STRING,
+    file: DataTypes.STRING,
+    status: DataTypes.STRING
+  }, {
+    sequelize,
+    modelName: 'document_tracking',
+    freezeTableName: true
+  });
+  return document_tracking;
+};

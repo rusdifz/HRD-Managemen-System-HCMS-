@@ -1,0 +1,14 @@
+const router = require("express").Router();
+const testRoutes = require('../routes/test')
+const authRoutes = require('../routes/auth')
+const jobProviderRoutes = require('../routes/job_provider')
+const jobSeekerRoutes = require('../routes/job_seeker')
+const adminRoutes = require('../routes/admin')
+
+router.use('/test', testRoutes)
+router.use('/auth', authRoutes)
+router.use('/jobprovider', jobProviderRoutes)
+router.use('/jobseeker', jobSeekerRoutes)
+router.use('/admin', adminRoutes)
+
+module.exports = router;

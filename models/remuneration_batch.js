@@ -1,0 +1,29 @@
+'use strict';
+const {
+  Model
+} = require('sequelize');
+module.exports = (sequelize, DataTypes) => {
+  class remuneration_batch extends Model {
+    /**
+     * Helper method for defining associations.
+     * This method is not a part of Sequelize lifecycle.
+     * The `models/index` file will call this method automatically.
+     */
+    static associate(models) {
+      // define association here
+    }
+  }
+  remuneration_batch.init({
+    job_provider_id: DataTypes.STRING,
+    bacth_name: DataTypes.STRING,
+    member_jobprovider_id: DataTypes.INTEGER,
+    is_status: DataTypes.STRING,
+    files: DataTypes.STRING,
+    note: DataTypes.STRING,
+  }, {
+    sequelize,
+    modelName: 'remuneration_batch',
+    freezeTableName: true
+  });
+  return remuneration_batch;
+};
