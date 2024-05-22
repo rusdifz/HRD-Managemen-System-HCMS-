@@ -5,8 +5,12 @@ const dayjs = require('dayjs');
 const moment = require('moment');
 const { isJobSeeker, isJobProvider } = require('../../middleware/verifytoken')
 // router.get('/', isJobProvider, (req, res) => {
+const cron = require('node-cron')
 router.get('/', async (req, res) => {
 
+    cron.schedule('* * * * * *', () => {
+        console.log('running a task every minute', moment(new Date()).format('mm-ss'));
+    });
     function tess(data) {
         return data
     }
