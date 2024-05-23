@@ -114,10 +114,10 @@ class contactHelper {
         return new Promise(async (resolve, reject) => {
             try {
                 const document_id = data?.body.document_id
-                if (data?.body.document_id.length < 1) {
-                    return resolve({ error: true, result: { message: 'harap pilih data' } })
+                if (document_id.length < 1) {
+                    return resolve({ error: true, result: { message: 'Harap pilih data' } });
                 }
-                // get list employee
+
                 const getEmployee = await employee.findOne({
                     where: {
                         job_seeker_id: data?.job_seeker_id,
@@ -129,70 +129,63 @@ class contactHelper {
                         }
                     ],
                     attributes: ['id']
-                })
+                });
 
-                const nameEmployee = `${getEmployee?.employee_data?.name.replace(/[.,\s]/g, '')}_${moment(new Date()).format('YYYYMMDDhhmm')}`.toLowerCase();
-
+                const nameEmployee = `${getEmployee?.employee_data?.name.replace(/[.,\s]/g, '')}_${moment(new Date()).format('YYYYMMDDhhmmss')}`.toLowerCase();
 
                 const archive = archiver('zip', { zlib: { level: 9 } });
                 const zipFilePath = path.join(__dirname, '../../public/zip', `${nameEmployee}.zip`);
 
                 const output = fs.createWriteStream(zipFilePath);
 
-                // Event listener untuk menangani kesalahan saat menulis ke file zip
                 output.on('error', err => {
-                    // throw err;
-                    return resolve({ error: true, result: { message: err } })
+                    reject(err);
                 });
 
-                // Mulai membuat file zip
+                output.on('close', () => {
+                    resolve(zipFilePath);
+                });
+
                 archive.pipe(output);
 
-                // for (let valDocument of document_id) {
                 for (let a = 0; a < document_id.length; a++) {
-
-                    //get tracking document
                     const getTracking = await document_tracking.findOne({
                         where: {
                             id: document_id[a],
                         },
                         attributes: ['file']
-                    })
+                    });
 
                     if (getTracking) {
-                        console.log(getTracking?.file);
-                        const fileName = `${getEmployee?.employee_data?.name.split(' ').join('_').toLowerCase()}_${a + 1}.pdf`
+                        const fileName = `${getEmployee?.employee_data?.name.split(' ').join('_').toLowerCase()}_${a + 1}.pdf`;
                         const downloadFiles = await axios({
                             method: 'GET',
                             url: getTracking.file,
                             responseType: 'stream'
-                        })
+                        });
 
                         if (!downloadFiles || !downloadFiles.data) {
                             throw new Error('Failed to download file');
                         }
-                        // const filename = val.curriculum_vitae.substring(val.curriculum_vitae.lastIndexOf('/') + 1);
+
                         const filename = fileName;
                         archive.append(downloadFiles.data, { name: filename });
-
-
                     }
                 }
 
                 await archive.finalize();
 
-                // Cek apakah file ada
-                if (fs.existsSync(zipFilePath)) {
-
-                    resolve({ error: null, result: zipFilePath })
-                    // fileStream.pipe(res);
-                } else {
-                    resolve({ error: true, result: { message: "file tidak ditemukan" } })
-                }
+                fs.access(zipFilePath, fs.constants.F_OK, (err) => {
+                    if (err) {
+                        reject(new Error('File not found'));
+                    } else {
+                        resolve({ error: null, result: zipFilePath });
+                    }
+                });
             } catch (error) {
-                reject(error)
+                reject(error);
             }
-        })
+        });
     }
 
 
