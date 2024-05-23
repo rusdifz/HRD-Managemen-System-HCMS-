@@ -22,7 +22,12 @@ module.exports = {
             const { error, result } = await contactHelper.downloadTrackingCotract({ body: req?.body, job_seeker_id: userId })
             if (error) return res.status(400).json(result)
             // res.status(200).json(result)
-            res.download(result);
+            res.download(result, (err) => {
+                if (err) {
+                    console.error('Failed to download file:', err);
+                    res.status(500).send('Failed to download file');
+                }
+            });
         } catch (error) {
             console.log(error);
             res.status(400).json({ message: error.message })

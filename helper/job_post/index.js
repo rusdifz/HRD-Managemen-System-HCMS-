@@ -163,21 +163,21 @@ class jobPostHelper {
                 // if (data?.body?.description?.length > 255) {
                 //     return resolve({ error: true, result: 'description, max 255 character' })
                 // }
-                let statusDrafting = "true"
-                // Memeriksa apakah ada yang kosong
-                function areObjectsEqual(obj1) {
-                    const keys1 = Object.keys(obj1);
-                    for (const key of keys1) {
-                        if (obj1[key] == null || obj1[key] == undefined) {
-                            return false;
-                        }
-                    }
-                    return true;
-                }
-                const finalyMerge = areObjectsEqual(data.body)
-                if (finalyMerge) {
-                    statusDrafting = "false"
-                }
+                // let statusDrafting = "true"
+                // // Memeriksa apakah ada yang kosong
+                // function areObjectsEqual(obj1) {
+                //     const keys1 = Object.keys(obj1);
+                //     for (const key of keys1) {
+                //         if (obj1[key] == null || obj1[key] == undefined) {
+                //             return false;
+                //         }
+                //     }
+                //     return true;
+                // }
+                // const finalyMerge = areObjectsEqual(data.body)
+                // if (finalyMerge) {
+                //     statusDrafting = "false"
+                // }
 
                 const payload = {
                     id: nanoid(),
@@ -196,7 +196,7 @@ class jobPostHelper {
                     end_from_salary: data.body.end_from_salary,
                     description: data.body.description,
                     status_approve: 'Onprogress',
-                    drafting: statusDrafting,
+                    drafting: "true",
                     status_active: "Unactive"
                 }
 
