@@ -131,3 +131,6 @@ dist
 
 # gitinore folder assets
 # public/
+.dockerignore
+Dockerfile
+nginx.conf
