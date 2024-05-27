@@ -69,7 +69,12 @@ module.exports = {
             // const providerId = "07PvJzorl86vpZmVMFKNG"
             const { error, result } = await employeeHelper.compressEmployee({ job_provider_id: providerId })
             if (error) return res.status(400).json(result)
-            res.download(result);
+            res.download(result, (err) => {
+                if (err) {
+                    console.error('Failed to download file:', err);
+                    res.status(500).send('Failed to download file');
+                }
+            });
 
             // res.status(200).json(result)
         } catch (error) {
