@@ -586,14 +586,14 @@ class employeeHelper {
 
                     await archive.finalize();
 
-                    // Cek apakah file ada
-                    if (fs.existsSync(zipFilePath)) {
-
-                        resolve({ error: null, result: zipFilePath })
-                        // fileStream.pipe(res);
-                    } else {
-                        resolve({ error: true, result: { message: "file tidak ditemukan" } })
-                    }
+                    // Cek apakah file ada  
+                    fs.access(zipFilePath, fs.constants.F_OK, (err) => {
+                        if (err) {
+                            reject(new Error('File not found'));
+                        } else {
+                            resolve({ error: null, result: zipFilePath });
+                        }
+                    });
 
                 } else {
                     resolve({ error: true, result: { message: "Belum Ada Karyawan Yang Terdaftar" } })
