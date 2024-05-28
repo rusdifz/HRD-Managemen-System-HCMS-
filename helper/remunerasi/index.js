@@ -1678,8 +1678,6 @@ class remunerationHelper {
                     }
                 })
 
-                console.log(checkRemunerationSimulation.id, '======== Mas bay nitip =========');
-
                 // ckeck jika sudah ada makan update
                 if (checkRemunerationSimulation) {
                     // update
