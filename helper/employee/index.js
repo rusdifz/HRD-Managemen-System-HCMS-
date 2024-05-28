@@ -749,9 +749,11 @@ class employeeHelper {
                 if (getAttachment) {
                     // hapus file lama
                     if (getAttachment[type_attachment]) {
+                        console.log(getAttachment?.[type_attachment]);
                         fs.unlink(getAttachment?.[type_attachment]?.split(configEnv.base_url)[1], (err) => {
                             if (err) {
-                                return resolve({ error: true, result: { message: err } })
+                                console.log(err, 'hapus file');
+                                // return resolve({ error: true, result: { message: err } })
 
                             }
                             console.log('hapus file success dan update success');
