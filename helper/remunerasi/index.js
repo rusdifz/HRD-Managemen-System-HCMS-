@@ -1668,22 +1668,24 @@ class remunerationHelper {
                     id: nanoid(),
                     job_provider_id: data?.job_provider_id,
                     batch_remuneration_id: data.batch_remuneration_id,
-                    budget_this_month: sum_budget_this_month,
-                    budget_count_contract: sum_budget_count_contract,
+                    budget_this_month: sum_budget_this_month || 0,
+                    budget_count_contract: sum_budget_count_contract || 0,
                 }
                 const checkRemunerationSimulation = await remuneration_simulation.findOne({
                     where: {
                         job_provider_id: data?.job_provider_id,
-                        batch_remuneration_id: data.batch_remuneration_id,
+                        batch_remuneration_id: data?.batch_remuneration_id,
                     }
                 })
+
+                console.log(checkRemunerationSimulation.id, '======== Mas bay nitip =========');
 
                 // ckeck jika sudah ada makan update
                 if (checkRemunerationSimulation) {
                     // update
                     await checkRemunerationSimulation.update({
-                        budget_this_month: sum_budget_this_month,
-                        budget_count_contract: sum_budget_count_contract,
+                        budget_this_month: sum_budget_this_month || 0,
+                        budget_count_contract: sum_budget_count_contract || 0,
                     })
                 } else {
                     // create new row
