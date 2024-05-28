@@ -214,7 +214,7 @@ module.exports = {
             // res.type('application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
             // res.send(result)
         } catch (error) {
-            res.status(400).json({ message: 'error' })
+            res.status(400).json({ message: error.message })
         }
     },
 
@@ -227,7 +227,7 @@ module.exports = {
             // res.status(200).json(result)
             res.download(result);
         } catch (error) {
-            res.status(400).json({ message: 'error' })
+            res.status(400).json({ message: error.message })
         }
     }
 
