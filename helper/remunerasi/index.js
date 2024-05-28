@@ -1645,11 +1645,9 @@ class remunerationHelper {
 
                 // hapus file lama
                 if (getBatch.files) {
-                    console.log(getBatch.files?.split(configEnv.base_url)[1]);
                     fs.unlink(getBatch.files?.split(configEnv.base_url)[1], (err) => {
                         if (err) {
                             console.error('Error saat menghapus file:', err);
-                            return;
                         }
                         console.log('hapus file success dan update success');
                     });
