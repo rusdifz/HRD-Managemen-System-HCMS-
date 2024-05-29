@@ -56,10 +56,10 @@ class employeeHelper {
                 for (let i = 0; i < getEmployee.length; i++) {
 
                     const objEmployee = {
-                        employee_id: getEmployee[i]?.dataValues?.id,
-                        employee_name: getEmployee[i]?.dataValues?.employee_data?.name,
-                        employee_type: getEmployee[i]?.dataValues?.employee_type,
-                        selection_type: getEmployee[i]?.dataValues?.selection_type
+                        employee_id: getEmployee[i]?.dataValues?.id || null,
+                        employee_name: getEmployee[i]?.dataValues?.employee_data?.name || null,
+                        employee_type: getEmployee[i]?.dataValues?.employee_type || null,
+                        selection_type: getEmployee[i]?.dataValues?.selection_type || null
                     }
 
                     if (getEmployee[i]?.dataValues?.employee_data?.data_document) {
@@ -92,7 +92,7 @@ class employeeHelper {
 
                         objEmployee.request_type = getTypeRequest?.request_type ? getTypeRequest?.request_type : null
 
-                        objEmployee.tracking_document = trackingDocument.status
+                        objEmployee.tracking_document = trackingDocument.status || null
                     } else {
                         objEmployee.tracking_document = 'none'
                     }
