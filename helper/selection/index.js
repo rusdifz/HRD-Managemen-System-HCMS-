@@ -2251,10 +2251,9 @@ class selectionHelper {
     static deleteListEmployeeNonSelection(data) {
         return new Promise(async (resolve, reject) => {
             try {
-
                 let job_seeker_id = []
-                if (employee_id?.length < 1) return resolve({ error: null, result: { message: 'tidak ada karyawan yang dipilih' } })
                 const employee_id = data?.body?.employee_id
+                if (employee_id?.length < 1) return resolve({ error: null, result: { message: 'tidak ada karyawan yang dipilih' } })
                 for (let a = 0; a < employee_id.length; a++) {
 
                     var checkDataEmployee = await employee.findOne({
