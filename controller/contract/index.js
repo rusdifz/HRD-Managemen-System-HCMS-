@@ -18,7 +18,8 @@ module.exports = {
 
     async downloadTrackingCotract(req, res) {
         try {
-            const { userId } = req.decoded
+            // const { userId } = req.decoded
+            const userId = 71
             const { error, result } = await contactHelper.downloadTrackingCotract({ body: req?.body, job_seeker_id: userId })
             if (error) return res.status(400).json(result)
             // res.status(200).json(result)
