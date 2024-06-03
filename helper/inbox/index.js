@@ -38,7 +38,7 @@ class inboxHelper {
                         where: {
                             job_provider_id: getParentMessage[a]?.job_provider_id
                         },
-                        attributes: ['name']
+                        attributes: ['name', 'photo']
                     })
 
                     const getDetail = await detail_message.findOne({
@@ -48,11 +48,12 @@ class inboxHelper {
                         order: [['createdAt', 'desc']]
                     })
 
-                    console.log(getDetail);
+
                     const objData = {
                         id: getParentMessage[a]?.id,
                         title: getParentMessage[a]?.title,
                         sender_name: `${getuser?.name} - ${getProvider?.name}`,
+                        photo: getuser?.photo || null,
                         priority: getParentMessage[a]?.is_priority,
                         created_at: moment(getParentMessage[a].dataValues?.createdAt).format('YYYY-MM-DD'),
                         is_read: getDetail?.is_read
@@ -99,7 +100,7 @@ class inboxHelper {
                         where: {
                             job_provider_id: getParentMessage[a]?.job_provider_id
                         },
-                        attributes: ['name']
+                        attributes: ['name', 'photo']
                     })
 
                     const getDetail = await detail_message.findOne({
@@ -123,6 +124,7 @@ class inboxHelper {
                         id: getParentMessage[a]?.id,
                         title: getParentMessage[a]?.title,
                         sender_name: senderName,
+                        photo: getuser?.photo || null,
                         priority: getParentMessage[a]?.is_priority,
                         created_at: moment(getParentMessage[a].dataValues?.createdAt).format('YYYY-MM-DD'),
                         is_read: getDetail?.is_read
@@ -192,6 +194,7 @@ class inboxHelper {
                     const user_type = getDetail[a].dataValues?.sender_id == data?.job_seeker_id ? "job_seeker" : "other"
                     const objData = {
                         sender_name: senderName,
+                        photo: getuser?.photo || null,
                         user_type: user_type,
                         room_message_id: getDetail[a].dataValues?.room_message_id,
                         detail_message_id: getDetail[a].dataValues?.id,
@@ -277,6 +280,7 @@ class inboxHelper {
                     const objData = {
                         detail_message_id: getDetail[a].dataValues?.id,
                         sender_name: senderName,
+                        photo: getuser?.photo || null,
                         user_type: user_type,
                         room_message_id: getDetail[a].dataValues?.room_message_id,
                         opening_text: getDetail[a].dataValues?.opening_text,
