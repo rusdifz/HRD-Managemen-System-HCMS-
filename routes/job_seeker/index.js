@@ -38,8 +38,8 @@ router.get('/inbox/download_file/:detail_message_id', isJobSeeker, inboxControll
 
 // contract
 router.get('/contract', isJobSeeker, contractController.trackingCotract)
-router.post('/downloadcontract', isJobSeeker, contractController.downloadTrackingCotract)
-// router.post('/downloadcontract', contractController.downloadTrackingCotract)
+// router.post('/downloadcontract', isJobSeeker, contractController.downloadTrackingCotract)
+router.get('/downloadcontract', contractController.downloadTrackingCotract)
 
 // profile
 router.get('/profile', isJobSeeker, authController.getProfileSeeker)

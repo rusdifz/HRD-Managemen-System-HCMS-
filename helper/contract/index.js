@@ -113,7 +113,8 @@ class contactHelper {
     static downloadTrackingCotract(data) {
         return new Promise(async (resolve, reject) => {
             try {
-                const document_id = data?.body.document_id
+                // const document_id = data?.body.document_id
+                const document_id = ["1", "6"]
                 if (document_id.length < 1) {
                     return resolve({ error: true, result: { message: 'Harap pilih data' } });
                 }
