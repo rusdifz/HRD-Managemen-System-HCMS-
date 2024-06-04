@@ -15,6 +15,7 @@ module.exports = (sequelize, DataTypes) => {
     }
     blast_notifications.init({
         recipent_id: DataTypes.STRING,
+        sender_id: DataTypes.STRING,
         type_user: DataTypes.STRING,
         title: DataTypes.STRING,
         content: DataTypes.STRING,

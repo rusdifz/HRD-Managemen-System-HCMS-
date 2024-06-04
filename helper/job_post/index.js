@@ -3,6 +3,7 @@ const { nanoid } = require('nanoid');
 const moment = require('moment')
 const masterJobPostHelper = require('../master_data/job_post')
 const currencyConvertHelper = require('../convert_currency')
+const notificationHelper = require('../../helper/notification')
 const Sequelize = require('sequelize');
 const Op = Sequelize.Op;
 class jobPostHelper {
@@ -517,6 +518,11 @@ class jobPostHelper {
         return new Promise(async (resolve, reject) => {
             try {
 
+                const checkIdJobPost = await job_post.findByPk(data.job_post_id)
+
+
+                if (!checkIdJobPost) return resolve({ error: true, result: { message: 'id job post tidak valid' } })
+
                 const checkApply = await apply_job.findOne({
                     where: {
                         job_post_id: data.job_post_id,
@@ -527,6 +533,19 @@ class jobPostHelper {
                 if (checkApply) {
                     return resolve({ error: true, result: { message: 'job sudah pernah di apply' } })
                 }
+
+                const payloadSendNotif = {
+                    recipent_id: data.job_seeker_id,
+                    sender_id: null,
+                    type_user: "jobseeker",
+                    title: `Berhasil Melamar ${checkIdJobPost?.job_title}`,
+                    content: `selamat anda telah melamar  ${checkIdJobPost?.job_title} `,
+                    date: null,
+                    is_read: "false"
+                }
+
+                // create notifi activity 
+                await notificationHelper.notifActivity({ payload: payloadSendNotif })
                 const payload = {
                     id: nanoid(),
                     job_post_id: data.job_post_id,
@@ -535,6 +554,8 @@ class jobPostHelper {
                     selection_path: "selection",
                     finaly_selection: 0
                 }
+
+
                 const saveApply = await apply_job.create(payload)
 
                 if (!saveApply) {

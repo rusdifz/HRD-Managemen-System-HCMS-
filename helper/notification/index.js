@@ -137,7 +137,7 @@ class notificationHelper {
                     const yearNumber = parseInt(data.params.year, 10);
 
                     const whereCluse = {
-                        recipent_id: getEmployee?.id,
+                        recipent_id: getEmployee?.id || data?.job_seeker_id,
                         type_user: "jobseeker",
                         [Op.and]: [
                             Sequelize.where(Sequelize.fn('YEAR', Sequelize.col('created_at')), yearNumber),
@@ -178,6 +178,20 @@ class notificationHelper {
 
                 if (!checkData) return resolve({ error: true, result: { message: 'id tidak valid' } })
                 await checkData.update({ is_read: "true" })
+                resolve({ error: null, result: { message: 'success' } })
+            } catch (error) {
+                reject(error)
+            }
+        })
+    }
+
+    static notifActivity(data) {
+        return new Promise(async (resolve, reject) => {
+            try {
+                console.log(data, 'di helper');
+                if (!data?.payload) return resolve({ errors: true, result: { message: 'payload null' } })
+
+                await blast_notifications.create(data?.payload)
                 resolve({ error: null, result: { message: 'success' } })
             } catch (error) {
                 reject(error)

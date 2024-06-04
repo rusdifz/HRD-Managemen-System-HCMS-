@@ -187,6 +187,22 @@ class inboxHelper {
                     attributes: ['name']
                 })
 
+                let option_agree = false
+                // check apakah room message priority
+                if (getParentMessage.is_priority == "true") {
+
+                    const checkTrakingFile = await document_tracking.findOne(
+                        {
+                            where: {
+                                file: getDetail[0].dataValues?.file, status: "sent"
+                            },
+                            attributes: ['status']
+                        })
+
+                    if (checkTrakingFile) {
+                        option_agree = true
+                    }
+                }
 
                 let dataAll = []
                 for (let a = 0; a < getDetail.length; a++) {
@@ -204,6 +220,7 @@ class inboxHelper {
                         file: getDetail[a].dataValues?.file,
                         is_read: getDetail[a].dataValues?.is_read,
                         created_at: moment(getDetail[a].dataValues?.createdAt).format('YYYY-MM-DD'),
+                        agreement: option_agree
                     }
                     dataAll.push(objData)
                 }
