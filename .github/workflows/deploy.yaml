@@ -41,7 +41,7 @@ jobs:
           docker rmi hcms-be
           docker build --no-cache -t hcms-be .
           docker run -d -it -p 3000:3000 --name api hcms-be
-          docker system prune -y   
+          
           
   Send-Notification:
     name: Sending Notification
