@@ -34,8 +34,15 @@ jobs:
         username: ${{ secrets.USERNAME}}
         password: ${{ secrets.PASSWORD}}
         script: |
-          whoami
-                    
+          cd /root/hcms-be/
+          git reset --hard
+          git pull origin main
+          docker rm -f api
+          docker rmi hcms-be
+          docker build --no-cache -t hcms-be .
+          docker run -d -it -p 3000:3000 --name api hcms-be
+          docker system prune -y   
+          
   Send-Notification:
     name: Sending Notification
     needs: Deploy-app
