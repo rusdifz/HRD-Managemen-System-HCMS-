@@ -1,0 +1,61 @@
+run-name: ${{ github.actor }} is deploying out ${{ github.repository }}  🚀
+on: 
+  push:
+    branches:
+      - main
+jobs:    
+  Setup:
+    name: Checkout Code
+    runs-on: ubuntu-latest
+    
+    steps:
+    - run: echo "🎉 The job was automatically triggered by a ${{ github.event_name }} event."
+    - name: Checkout code
+      uses: actions/checkout@v2
+     
+    - name: Setup SSH
+      uses: appleboy/ssh-action@master
+      id: ssh
+      with:
+        host: ${{ secrets.HOST}}
+        username: ${{ secrets.USERNAME}}
+        password: ${{ secrets.PASSWORD}}
+       
+  Deploy-app:
+    name: Deploying app
+    needs: Setup
+    runs-on: ubuntu-latest
+    steps:
+    - name: Setup SSH
+      uses: appleboy/ssh-action@master
+      id: ssh
+      with:
+        host: ${{ secrets.HOST}}
+        username: ${{ secrets.USERNAME}}
+        password: ${{ secrets.PASSWORD}}
+        script: |
+          whoami
+                    
+  Send-Notification:
+    name: Sending Notification
+    needs: Deploy-app
+    runs-on: ubuntu-latest
+    steps:
+    - name: Exit Maintenance Mode
+      uses: appleboy/ssh-action@master
+      id: ssh
+      with:
+        host: ${{ secrets.HOST}}
+        username: ${{ secrets.USERNAME}}
+        password: ${{ secrets.PASSWORD}}
+        script: |
+          whoami
+          
+    - name: Send message to Discord  
+      uses: sarisia/actions-status-discord@v1
+      if: always()
+      with:
+        webhook: ${{ secrets.DISCORD_WEBHOOK }}
+        title: "Deployment"
+        description: "Done Update ${{ github.repository }}"
+        color: 0xFF0000
