@@ -187,25 +187,10 @@ class inboxHelper {
                     attributes: ['name']
                 })
 
-                let option_agree = false
-                // check apakah room message priority
-                if (getParentMessage.is_priority == "true") {
-
-                    const checkTrakingFile = await document_tracking.findOne(
-                        {
-                            where: {
-                                file: getDetail[0].dataValues?.file, status: "sent"
-                            },
-                            attributes: ['status']
-                        })
-
-                    if (checkTrakingFile) {
-                        option_agree = true
-                    }
-                }
 
                 let dataAll = []
                 for (let a = 0; a < getDetail.length; a++) {
+
                     const senderName = getDetail[a].dataValues?.sender_id == data?.job_seeker_id ? "saya" : `${getuser?.name} - ${getProvider?.name}`
                     const user_type = getDetail[a].dataValues?.sender_id == data?.job_seeker_id ? "job_seeker" : "other"
                     const objData = {
@@ -220,7 +205,24 @@ class inboxHelper {
                         file: getDetail[a].dataValues?.file,
                         is_read: getDetail[a].dataValues?.is_read,
                         created_at: moment(getDetail[a].dataValues?.createdAt).format('YYYY-MM-DD'),
-                        agreement: option_agree
+                        agreement: false
+                    }
+
+                    // check apakah room message priority
+                    if (getParentMessage.is_priority == "true") {
+
+                        const checkTrakingFile = await document_tracking.findOne(
+                            {
+                                where: {
+                                    file: getDetail[a].dataValues?.file, status: "sent"
+                                },
+                                attributes: ['status']
+                            })
+
+                        if (checkTrakingFile) {
+                            checkTrakingFile
+                            objData.agreement = true
+                        }
                     }
                     dataAll.push(objData)
                 }
