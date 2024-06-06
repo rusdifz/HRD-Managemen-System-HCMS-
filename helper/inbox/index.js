@@ -4,6 +4,7 @@ const moment = require('moment')
 const Sequelize = require('sequelize');
 const masterJobPostHelper = require('../master_data/job_post')
 const currencyConvertHelper = require('../convert_currency')
+const notificationHelper = require('../../helper/notification')
 const configEnv = process.env
 const axios = require('axios').default;
 const Op = Sequelize.Op;
@@ -329,7 +330,6 @@ class inboxHelper {
                     return resolve({ error: true, result: { message: 'id tidak valid' } })
                 }
 
-
                 // save to table tracking document if is priority true
                 if (getParentMessage?.is_priority === "true" && data?.files?.file_message) {
 
@@ -386,6 +386,31 @@ class inboxHelper {
                 if (!saveRepplyMessage) {
                     return resolve({ error: true, result: { message: 'reply error' } })
                 }
+
+                // get provider
+                const getuser = await users.findOne({
+                    where: {
+                        id: data?.job_seeker_id
+                    },
+                    attributes: ['name']
+                })
+
+                // get emoloyee
+                const getEmployee = await employee.findOne({ where: { job_seeker_id: data?.job_seeker_id }, attributes: ['id'] })
+
+
+                const payloadSendNotif = {
+                    recipent_id: getParentMessage?.sender_id,
+                    sender_id: null,
+                    type_user: getParentMessage?.sender_id == 1 ? "admin" : "jobprovider",
+                    title: `Pesan Baru`,
+                    content: `${getuser?.name} mengirim pesan, silahkan periksa "My Inbox" untuk melihat pesan ini`,
+                    date: null,
+                    is_read: "false"
+                }
+
+                // create notifi activity 
+                await notificationHelper.notifActivity({ payload: payloadSendNotif })
                 resolve({ error: null, result: { message: 'success' } })
             } catch (error) {
                 reject(error)
@@ -430,6 +455,35 @@ class inboxHelper {
                 if (!saveMessageDetail) {
                     return resolve({ error: true, result: { message: 'create message detail error' } })
                 }
+
+                // get provider
+                const getProvider = await job_provider.findByPk(data?.job_provider_id, {
+                    attributes: ['name']
+                })
+
+                // get emoloyee
+                const getEmployee = await employee.findOne({ where: { job_seeker_id: data?.body?.recipent_id }, attributes: ['id'] })
+
+                // get provider
+                const getuser = await users.findOne({
+                    where: {
+                        id: data?.member_id
+                    },
+                    attributes: ['name']
+                })
+
+                const payloadSendNotif = {
+                    recipent_id: getEmployee?.id,
+                    sender_id: null,
+                    type_user: "jobseeker",
+                    title: `Pesan Baru`,
+                    content: `${getuser?.name} - ${getProvider?.name} mengirim pesan, silahkan periksa "My Inbox" untuk melihat pesan ini`,
+                    date: null,
+                    is_read: "false"
+                }
+
+                // create notifi activity 
+                await notificationHelper.notifActivity({ payload: payloadSendNotif })
                 resolve({ error: null, result: { message: 'success' } })
             } catch (error) {
                 reject(error)
@@ -461,6 +515,36 @@ class inboxHelper {
                 if (!saveRepplyMessage) {
                     return resolve({ error: true, result: { message: 'reply error' } })
                 }
+
+
+                // get provider
+                const getuser = await users.findOne({
+                    where: {
+                        id: data?.member_id
+                    },
+                    attributes: ['name']
+                })
+
+                // get emoloyee
+                const getEmployee = await employee.findOne({ where: { job_seeker_id: getParentMessage?.recipent_id }, attributes: ['id'] })
+
+                // get provider
+                const getProvider = await job_provider.findByPk(data?.job_provider_id, {
+                    attributes: ['name']
+                })
+
+                const payloadSendNotif = {
+                    recipent_id: getEmployee?.id,
+                    sender_id: null,
+                    type_user: "jobseeker",
+                    title: `Pesan Baru`,
+                    content: `${getuser?.name} - ${getProvider?.name}, silahkan periksa "My Inbox" untuk melihat pesan ini`,
+                    date: null,
+                    is_read: "false"
+                }
+
+                // create notifi activity 
+                await notificationHelper.notifActivity({ payload: payloadSendNotif })
                 resolve({ error: null, result: { message: 'success' } })
             } catch (error) {
                 reject(error)

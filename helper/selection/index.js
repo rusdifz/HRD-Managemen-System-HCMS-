@@ -10,6 +10,7 @@ const path = require('path')
 const fs = require('fs');
 const axios = require('axios').default;
 const sendEmailHelper = require('../../helper/sendemail');
+const notificationHelper = require('../../helper/notification')
 const configEnv = process.env
 require('dotenv').config()
 class selectionHelper {
@@ -987,6 +988,10 @@ class selectionHelper {
     static saveSchedule(data) {
         return new Promise(async (resolve, reject) => {
             try {
+                const checkJobPostId = await job_post.findByPk(data.body.job_post_id)
+
+                if (!checkJobPostId) return resolve({ error: true, result: { message: 'job post id tidak valid' } })
+
                 const payloadSend = {
                     id: nanoid(),
                     job_post_id: data.body.job_post_id,
@@ -1003,21 +1008,33 @@ class selectionHelper {
 
                 const cadidate = data?.body?.candidate
                 // update tahap selection job seeker
-                // if (cadidate && cadidate.length > 0) {
-                //     for (let a = 0; a < cadidate.length; a++) {
-                //         const element = cadidate[a];
-                //         console.log(element);
-                //         const updateStepSelection = await apply_job.update(
-                //             {
-                //                 status_step: "tahap 4"
-                //             }, {
-                //             where: {
-                //                 job_seeker_id: cadidate[a].job_seeker_id,
-                //                 job_post_id: data.body.job_post_id,
-                //             }
-                //         })
-                //     }
-                // }
+                if (cadidate && cadidate.length > 0) {
+                    for (let a = 0; a < cadidate.length; a++) {
+                        const payloadSendNotif = {
+                            recipent_id: cadidate[a],
+                            sender_id: null,
+                            type_user: "jobseeker",
+                            title: `Jadwal Tes Wawancara`,
+                            content: `Silahkan Pilih Jadwal Tes Wawancara  di posisi ${checkJobPostId?.job_title} Pada Menu "Schedule"`,
+                            date: null,
+                            is_read: "false"
+                        }
+
+                        // create notifi activity 
+                        await notificationHelper.notifActivity({ payload: payloadSendNotif })
+                        //         const element = cadidate[a];
+                        //         console.log(element);
+                        //         const updateStepSelection = await apply_job.update(
+                        //             {
+                        //                 status_step: "tahap 4"
+                        //             }, {
+                        //             where: {
+                        //                 job_seeker_id: cadidate[a].job_seeker_id,
+                        //                 job_post_id: data.body.job_post_id,
+                        //             }
+                        //         })
+                    }
+                }
 
                 let msgResponse = false
                 // save detail schedule
@@ -1559,7 +1576,7 @@ class selectionHelper {
             try {
                 // get detail job post
                 const getDetailJobPost = await job_post.findByPk(data.job_post_id, {
-                    attributes: ['job_provider_id', 'job_level_id', 'job_specialist_id', 'job_type']
+                    attributes: ['job_provider_id', 'job_level_id', 'job_specialist_id', 'job_type', 'job_title']
                 })
                 if (!getDetailJobPost) {
                     return resolve({ error: true, result: { message: 'id job post tidak valid' } })
@@ -1573,6 +1590,9 @@ class selectionHelper {
                         is_active: 'active'
                     }
                 })
+
+                // get data job provider
+                const getCompanyName = await job_provider.findByPk(data.job_provider_id, { attributes: ['name'] })
 
                 const body = data.body.data
                 let msgResponse
@@ -1616,6 +1636,23 @@ class selectionHelper {
 
                         // save data employ
                         const saveEmloyee = await employee.create(payloadSend)
+
+
+                        // data send notif
+                        const payloadSendNotif = {
+                            recipent_id: payloadSend?.id,
+                            sender_id: null,
+                            type_user: "jobseeker",
+                            title: `Yeay, Selamat...!!!`,
+                            content: `Anda Lolos Seleksi Sebagai ${getDetailJobPost.job_title} di ${getCompanyName.name}`,
+                            date: null,
+                            is_read: "false"
+                        }
+
+                        // create notifi activity 
+                        await notificationHelper.notifActivity({ payload: payloadSendNotif })
+
+
                         if (saveEmloyee) {
                             msgResponse = true
                         } else {
@@ -2349,6 +2386,18 @@ class selectionHelper {
 
                     // process id valid
                     if (checkDataEmployee) {
+                        // data send notif
+                        const payloadSendNotif = {
+                            recipent_id: employee_id[a],
+                            sender_id: null,
+                            type_user: "jobseeker",
+                            title: `Peringatan...!!`,
+                            content: `Harap Segera Lengkapi Data Diri Anda Untuk Melanjutkan Proses Seleksi`,
+                            date: null,
+                            is_read: "false"
+                        }
+                        // create notifi activity 
+                        await notificationHelper.notifActivity({ payload: payloadSendNotif })
 
                         // group job_seeker_id
                         job_seeker_id.push(checkDataEmployee?.job_seeker_id)
@@ -2386,9 +2435,9 @@ class selectionHelper {
                         file: null,
                         is_read: "false"
                     }
-                    console.log(payloadSendMessageDetail);
                     // // save to table  message detail
                     const saveMessageDetail = await detail_message.create(payloadSendMessageDetail)
+
                     if (!saveMessageDetail) {
                         return resolve({ error: true, result: { message: 'create message detail error' } })
                     }

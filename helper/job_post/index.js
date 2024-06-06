@@ -534,18 +534,7 @@ class jobPostHelper {
                     return resolve({ error: true, result: { message: 'job sudah pernah di apply' } })
                 }
 
-                const payloadSendNotif = {
-                    recipent_id: data.job_seeker_id,
-                    sender_id: null,
-                    type_user: "jobseeker",
-                    title: `Berhasil Melamar ${checkIdJobPost?.job_title}`,
-                    content: `selamat anda telah melamar  ${checkIdJobPost?.job_title} `,
-                    date: null,
-                    is_read: "false"
-                }
 
-                // create notifi activity 
-                await notificationHelper.notifActivity({ payload: payloadSendNotif })
                 const payload = {
                     id: nanoid(),
                     job_post_id: data.job_post_id,
@@ -561,6 +550,29 @@ class jobPostHelper {
                 if (!saveApply) {
                     return resolve({ error: true, result: { message: 'apply gagal' } })
                 }
+                const payloadSendNotif = {
+                    recipent_id: data.job_seeker_id,
+                    sender_id: null,
+                    type_user: "jobseeker",
+                    title: `Berhasil Melamar ${checkIdJobPost?.job_title}`,
+                    content: `Anda sudah berhasil melamar  ${checkIdJobPost?.job_title}`,
+                    date: null,
+                    is_read: "false"
+                }
+
+                // create notifi activity 
+                await notificationHelper.notifActivity({ payload: payloadSendNotif })
+
+                const payloadSendNotifProvider = {
+                    recipent_id: checkIdJobPost?.job_provider_id,
+                    sender_id: null,
+                    type_user: "jobprovider",
+                    title: `Kandidat Baru`,
+                    content: `${data?.user_name} telah melamar sebagai  ${checkIdJobPost?.job_title}`,
+                    date: null,
+                    is_read: "false"
+                }
+                await notificationHelper.notifActivity({ payload: payloadSendNotifProvider })
                 resolve({
                     error: null, result: {
                         message: 'success',

@@ -188,7 +188,6 @@ class notificationHelper {
     static notifActivity(data) {
         return new Promise(async (resolve, reject) => {
             try {
-                console.log(data, 'di helper');
                 if (!data?.payload) return resolve({ errors: true, result: { message: 'payload null' } })
 
                 await blast_notifications.create(data?.payload)

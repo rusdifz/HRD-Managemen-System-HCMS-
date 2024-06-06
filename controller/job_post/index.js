@@ -108,8 +108,8 @@ module.exports = {
     async jobApply(req, res) {
         try {
             const { job_post_id } = req.params
-            const { userId } = req.decoded
-            const { error, result } = await jobPostHelper.jobApply({ job_post_id: job_post_id, job_seeker_id: userId })
+            const { userId, fullnameUser } = req.decoded
+            const { error, result } = await jobPostHelper.jobApply({ job_post_id: job_post_id, job_seeker_id: userId, user_name: fullnameUser })
             if (error) return res.status(200).json(result)
             res.status(200).json(result)
         } catch (error) {

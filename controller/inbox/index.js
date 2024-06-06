@@ -68,7 +68,7 @@ module.exports = {
         try {
             const { room_message_id } = req.params
             const { userId, providerId } = req.decoded
-            const { error, result } = await inboxHelper.replyMessageProvider({ member_id: userId, room_message_id: room_message_id, body: req.body, files: req?.files })
+            const { error, result } = await inboxHelper.replyMessageProvider({ member_id: userId, job_provider_id: providerId, room_message_id: room_message_id, body: req.body, files: req?.files })
             if (error) return res.status(400).json(result)
             res.status(200).json(result)
         } catch (error) {

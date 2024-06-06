@@ -325,7 +325,7 @@ class employeeHelper {
                                     attributes: ['curriculum_vitae', 'photo', 'ktp', 'kk', 'npwp', 'bpjs']
                                 }
                             ],
-                            attributes: ['name', 'email'],
+                            attributes: ['name', 'email', 'photo'],
                         }
                     ],
                     // attributes: ['id', 'employee_type', 'salary', 'start_date', 'end_date', 'selection_type'],
