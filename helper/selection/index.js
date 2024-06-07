@@ -1011,7 +1011,7 @@ class selectionHelper {
                 if (cadidate && cadidate.length > 0) {
                     for (let a = 0; a < cadidate.length; a++) {
                         const payloadSendNotif = {
-                            recipent_id: cadidate[a],
+                            recipent_id: cadidate[a].toString(),
                             sender_id: null,
                             type_user: "jobseeker",
                             title: `Jadwal Tes Wawancara`,
@@ -1065,6 +1065,7 @@ class selectionHelper {
                     })
                 }
             } catch (error) {
+                console.log(error);
                 reject(error)
             }
         })
