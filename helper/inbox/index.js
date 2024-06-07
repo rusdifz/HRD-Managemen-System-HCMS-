@@ -221,7 +221,6 @@ class inboxHelper {
                             })
 
                         if (checkTrakingFile) {
-                            checkTrakingFile
                             objData.agreement = true
                         }
                     }
@@ -340,19 +339,24 @@ class inboxHelper {
                             file: {
                                 [Sequelize.Op.ne]: null
                             },
+                            sender_id: {
+                                [Sequelize.Op.ne]: data?.job_seeker_id
+                            }
                         },
-                        order: [['createdAt', 'desc']]
+                        order: [['id', 'desc']]
                     })
-
                     if (getlastfiles) {
 
                         //file matching  in document tracking
                         const checkFiles = await document_tracking.findOne({
                             where: {
-                                file: getlastfiles.file
+                                file: getlastfiles.file,
+                                status: "sent"
                             },
                             attributes: ['batch_remuneration_id', 'job_provider_id', 'employee_id']
                         })
+
+
                         if (checkFiles) {
                             const payloadTracking = {
                                 batch_remuneration_id: checkFiles?.batch_remuneration_id,
