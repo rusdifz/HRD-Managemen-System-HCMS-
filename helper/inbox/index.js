@@ -383,6 +383,8 @@ class inboxHelper {
                 // save detail_message
                 const saveRepplyMessage = await detail_message.create(payoadReply)
 
+                await getParentMessage.update({ updatedAt: new Date() })
+
                 if (!saveRepplyMessage) {
                     return resolve({ error: true, result: { message: 'reply error' } })
                 }
