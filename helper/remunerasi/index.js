@@ -1236,7 +1236,7 @@ class remunerationHelper {
 
 
 
-                    const thp = Number(getDetailRemuneration[a]?.dataValues?.salary)
+                    const thp = Number(getDetailRemuneration[a]?.dataValues?.salary) || Number(getDetailRemuneration[a]?.dataValues?.employee_master.salary)
                     const kompensasi = objAddition.kompensasi
                     const bonus = objAddition.bonus
                     const lembur = objAddition.lembur
@@ -1246,8 +1246,8 @@ class remunerationHelper {
                     const kriling = Number(objDeduction.kliring)
                     const potongan_absen = Number(objDeduction.potonganAbsen)
                     const deduction_lainlain = Number(objDeduction.lain)
-                    const basic_salary = Number(getDetailRemuneration[a]?.dataValues?.salary) * getCalculete.basic_salary / 100
-                    const tunjangan_posisi = Number(getDetailRemuneration[a]?.dataValues?.salary) * getCalculete.position_allowance / 100
+                    const basic_salary = Number(thp) * getCalculete.basic_salary / 100
+                    const tunjangan_posisi = Number(thp) * getCalculete.position_allowance / 100
                     const iuaran_jkk_company = basic_salary * getCalculete.bpjstk_jkk_company / 100
                     const iuaran_jkm_company = basic_salary * getCalculete.bpjstk_jkm_company / 100
                     const iuaran_jht_company = basic_salary * getCalculete.bpjstk_jht_company / 100
@@ -1257,8 +1257,8 @@ class remunerationHelper {
                     const premiBPJSKES = basic_salary <= 12000000 ? basic_salary * getCalculete.premi_bpjskes_company / 100 : 480000
 
                     // sisa kontrak
-                    const basic_salary_contract = Number(getDetailRemuneration[a]?.dataValues?.salary) * getCalculeteContract.basic_salary / 100
-                    const tunjangan_posisi_contract = Number(getDetailRemuneration[a]?.dataValues?.salary) * getCalculeteContract.position_allowance / 100
+                    const basic_salary_contract = Number(thp) * getCalculeteContract.basic_salary / 100
+                    const tunjangan_posisi_contract = Number(thp) * getCalculeteContract.position_allowance / 100
                     const iuaran_jkk_company_contract = basic_salary_contract * getCalculeteContract.bpjstk_jkk_company / 100
                     const iuaran_jkm_company_contract = basic_salary_contract * getCalculeteContract.bpjstk_jkm_company / 100
                     const iuaran_jht_company_contract = basic_salary_contract * getCalculeteContract.bpjstk_jht_company / 100
@@ -1567,7 +1567,6 @@ class remunerationHelper {
                     const endDate = getDetailRemuneration[a]?.dataValues?.end_date ? moment(getDetailRemuneration[a]?.dataValues?.end_date).format('YYYY, M, DD') : moment(getDetailRemuneration[a]?.dataValues?.employee_master.end_date).format('YYYY, M, DD')
                     const durasi_kontrak = moment([endDate]).diff(moment([startDate]), 'months', true)
                     const sisa_kontrak = startDate < moment(new Date()).format('YYYY, M, DD') ? moment([endDate]).diff(moment([moment(new Date()).format('YYYY, M, DD')]), 'months', true) : moment([endDate]).diff(moment([startDate]), 'months', true)
-
 
 
                     // formula net_salary dab total_tani sesuai format khusus dan normal
