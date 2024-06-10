@@ -1190,7 +1190,7 @@ class remunerationHelper {
                                 case "rapel":
                                     objAddition.rapel += Number(elementAddition.amount);
                                     break;
-                                case "lain-lain":
+                                case "lain - lain":
                                     objAddition.lain += Number(elementAddition.amount);
                                     break;
                                 default:
@@ -1200,7 +1200,6 @@ class remunerationHelper {
                         });
                     }
 
-                    console.log(objAddition, 'objAddition');
                     //    get data deduction
                     const getDeduction = await employee_deduction_payment.findAll({
                         where: {
