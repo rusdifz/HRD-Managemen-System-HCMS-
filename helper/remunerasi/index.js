@@ -1174,7 +1174,8 @@ class remunerationHelper {
                     if (getAddition) {
                         getAddition.forEach(elementAddition => {
                             switch (elementAddition.title) {
-                                case "kompensasi akhir kontrak":
+                                case "kopensasi akhir kontrak":
+                                    console.log('disini 1');
                                     objAddition.kompensasi += Number(elementAddition.amount);
                                     break;
                                 case "bonus":
@@ -1199,7 +1200,7 @@ class remunerationHelper {
                         });
                     }
 
-
+                    console.log(objAddition, 'objAddition');
                     //    get data deduction
                     const getDeduction = await employee_deduction_payment.findAll({
                         where: {
