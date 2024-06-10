@@ -1574,9 +1574,9 @@ class remunerationHelper {
                     let total_tani
                     let net_salary_contact
                     let total_tani_contact
-                    let totals_tani_mount
+                    let totals_tani_mount = 0
                     if (data.Access_user.remuneration === "normal") {
-                        console.log('khusus');
+                        console.log('normal');
                         // khusus bulanan
                         net_salary = Number(thp) + Number(kompensasi) + Number(bonus) + Number(lembur) + Number(thr) + Number(rapel) + Number(lainlain) - (Number(kriling) + Number(potongan_absen) + Number(deduction_lainlain)) - Number(tot_potongan_gaji)
                         total_tani = Number(thp) + Number(kompensasi) + Number(bonus) + Number(lembur) + Number(thr) + Number(rapel) + Number(lainlain) + Number(total_iuran) + Number(premiBPJSKES) + Number(pajak) - Number(potongan_absen)
@@ -1584,9 +1584,9 @@ class remunerationHelper {
                         // khusus kontrak
                         net_salary_contact = (Number(thp) + Number(kompensasi) + Number(thr)) - Number(tot_potongan_gaji_contract)
                         total_tani_contact = (Number(thp) + Number(kompensasi) + Number(thr) + Number(total_iuran_contract) + Number(premiBPJSKES_contract) + Number(pajak_contract)) * Number(sisa_kontrak)
-                        totals_tani_mount = total_tani
+                        totals_tani_mount += total_tani
                     } else {
-                        console.log('normal');
+                        console.log('khusus');
                         // normal bulanan
                         net_salary = (Number(thp) + Number(kompensasi) + Number(bonus) + Number(lembur) + Number(thr) + Number(rapel) + Number(lainlain)) - Number(tot_potongan_gaji)
                         total_tani = Number(thp) + Number(kompensasi) + Number(bonus) + Number(lembur) + Number(thr) + Number(rapel) + Number(lainlain) + Number(total_iuran) + Number(premiBPJSKES) + Number(pajak) - Number(potongan_absen)
@@ -1594,11 +1594,9 @@ class remunerationHelper {
                         // normal kontrak putriiii
                         net_salary_contact = (Number(thp) + Number(kompensasi) + Number(thr)) - Number(tot_potongan_gaji_contract)
                         total_tani_contact = (Number(thp) + Number(kompensasi) + Number(thr) + Number(total_iuran_contract) + Number(premiBPJSKES_contract) + Number(pajak_contract)) * Number(sisa_kontrak)
-                        totals_tani_mount = total_tani
+                        totals_tani_mount += total_tani
                     }
-                    sum_budget_count_contract += totals_tani_mount
-                    console.log(sum_budget_this_month, 'sum_budget_this_month');
-                    console.log(sum_budget_count_contract, 'sum_budget_count_contract');
+                    sum_budget_count_contract += total_tani_contact
                     const subTotal = Number(total_tani_contact) + Number(sisa_kontrak)
 
                     // row to sheet remuneration perbulan
