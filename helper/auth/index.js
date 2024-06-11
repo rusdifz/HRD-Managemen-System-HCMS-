@@ -81,7 +81,8 @@ class authHelper {
                     name: data.body.fullname,
                     email: data.body.email,
                     password: sha256(data.body.password),
-                    role: 'jobseeker'
+                    role: 'jobseeker',
+                    photo: data.files.photo ? configEnv.base_url + data.files.photo?.[0].path : null
                 }
                 // create to users
                 const saveUsers = await users.create(payloadSend)

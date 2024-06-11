@@ -55,10 +55,10 @@ class sendEmailHelper {
                             <h1 style="font-size:16px !important">Email : ${text.email} </h1>
                             <h1 style="font-size:16px !important"> Password : ${text.password}</h1>
                        <p>Silahkan login ke website dengan klik tombol ini</p> <br>
-                         <a href="https://hcms-scala.ominddev.id/login" style="color:#FFFFFF" class="button">Login</a> <br><br>
+                         <a href="https://hcms.productscala.online/login" style="color:#FFFFFF" class="button">Login</a> <br><br>
 
                         <p>Atau bisa juga dengan link sebagai berikut: <br>
-                       <p> https://hcms-scala.ominddev.id/login <br>
+                       <p> https://hcms.productscala.online/login <br>
                             <p>Terima kasih dan selamat menjelajah!<br>
                           <p> Go Digital, Go With us!<br>
                         </div>
