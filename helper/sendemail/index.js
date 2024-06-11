@@ -48,15 +48,19 @@ class sendEmailHelper {
                     </head>
                     <body>
                         <div>
-                            <p>Selamat Bergabung ${text.name},<br>
-                            Berikut kami kirimkan password untuk login di  portal Job Provider Product Digital <br>
-                            Silahkan masuk dengan password : ${text.password}, pada button di bawah ini :
-                         <br><br>
+                            <p>Halo ${text.name},
+                            <p>Selamat datang di website Human Capital Management Scala.
+                            <p>Kami senang bisa membantu Anda dalam pengelolaan bisnis Anda.<br>
+                            <p>Akun kamu sudah berhasil dibuat dan berikut kami sampaikan beberapa informasi untuk kamu bisa Login dan menjelajahi fitur kami.<br>
+                            <h1 style="font-size:16px !important">Email : ${text.email} </h1>
+                            <h1 style="font-size:16px !important"> Password : ${text.password}</h1>
+                       <p>Silahkan login ke website dengan klik tombol ini</p> <br>
                          <a href="https://hcms-scala.ominddev.id/login" style="color:#FFFFFF" class="button">Login</a> <br><br>
-                            Terima kasih.
-                            </p> <br>
-                          <p> Salam,<br>
-                          Scala, Metra Net.</p>
+
+                        <p>Atau bisa juga dengan link sebagai berikut: <br>
+                       <p> https://hcms-scala.ominddev.id/login <br>
+                            <p>Terima kasih dan selamat menjelajah!<br>
+                          <p> Go Digital, Go With us!<br>
                         </div>
                     </body>
                     </html>
@@ -78,7 +82,7 @@ class sendEmailHelper {
                 const mailDetails = {
                     from: `Registrasi <${configEnv.email}>`, // sender address
                     to: data.email, // receiver email
-                    subject: 'verification akun', // Subject line
+                    subject: 'Selamat Datang di Situs Kami ', // Subject line
                     html: HTML_TEMPLATE(data),
                 }
 

@@ -1563,12 +1563,23 @@ class remunerationHelper {
                     const premi_bpjskes_company = Number(basic_salary) > 12000000 ? 12000000 * getCalculete.premi_bpjskes_employee / 100 : Number(basic_salary) * getCalculete.premi_bpjskes_employee / 100
                     // const tot_potongan_gaji = Number(kriling) + Number(potongan_absen) + Number(deduction_lainlain) + total_iuran_bpstk + premi_bpjskes_company
                     const tot_potongan_gaji = Number(iuaran_jht_employee) + Number(iuaran_jp_employee) + Number(premiBPJSKES)
-                    const startDate = getDetailRemuneration[a]?.dataValues?.start_date ? moment(getDetailRemuneration[a]?.dataValues?.start_date).format('YYYY, M, DD') : moment(getDetailRemuneration[a]?.dataValues?.employee_master.start_date).format('YYYY, M, DD')
-                    const endDate = getDetailRemuneration[a]?.dataValues?.end_date ? moment(getDetailRemuneration[a]?.dataValues?.end_date).format('YYYY, M, DD') : moment(getDetailRemuneration[a]?.dataValues?.employee_master.end_date).format('YYYY, M, DD')
-                    const durasi_kontrak = moment([endDate]).diff(moment([startDate]), 'months', true)
-                    const sisa_kontrak = startDate < moment(new Date()).format('YYYY, M, DD') ? moment([endDate]).diff(moment([moment(new Date()).format('YYYY, M, DD')]), 'months', true) : moment([endDate]).diff(moment([startDate]), 'months', true)
+                    // const startDate = getDetailRemuneration[a]?.dataValues?.start_date ? moment(getDetailRemuneration[a]?.dataValues?.start_date).format('YYYY, M, DD') : moment(getDetailRemuneration[a]?.dataValues?.employee_master.start_date).format('YYYY, M, DD')
+                    // const endDate = getDetailRemuneration[a]?.dataValues?.end_date ? moment(getDetailRemuneration[a]?.dataValues?.end_date).format('YYYY, M, DD') : moment(getDetailRemuneration[a]?.dataValues?.employee_master.end_date).format('YYYY, M, DD')
+                    // const durasi_kontrak = moment([endDate]).diff(moment([startDate]), 'months', true)
+                    // const sisa_kontrak = startDate < moment(new Date()).format('YYYY, M, DD') ? moment([endDate]).diff(moment([moment(new Date()).format('YYYY, M, DD')]), 'months', true) : moment([endDate]).diff(moment([startDate]), 'months', true)
+                    const startDate = getDetailRemuneration[a]?.dataValues?.start_date
+                        ? moment(getDetailRemuneration[a]?.dataValues?.start_date)
+                        : moment(getDetailRemuneration[a]?.dataValues?.employee_master.start_date);
 
-
+                    const endDate = getDetailRemuneration[a]?.dataValues?.end_date
+                        ? moment(getDetailRemuneration[a]?.dataValues?.end_date)
+                        : moment(getDetailRemuneration[a]?.dataValues?.employee_master.end_date);
+                    const durasi_kontrak = endDate.diff(startDate, 'months', true);
+                    const today = moment();
+                    const sisa_kontrak = today.isBefore(startDate)
+                        ? endDate.diff(startDate, 'months', true)
+                        : endDate.diff(today, 'months', true);
+                    // const thp = Number(getDetailRemuneration[a]?.dataValues?.salary) || Number(getDetailRemuneration[a]?.dataValues?.employee_master.salary)
                     // formula net_salary dab total_tani sesuai format khusus dan normal
                     let net_salary
                     let total_tani
@@ -1600,11 +1611,10 @@ class remunerationHelper {
                     const subTotal = Number(total_tani_contact) + Number(sisa_kontrak)
 
                     // row to sheet remuneration perbulan
-                    valColumn.push([a + 1, getDetailRemuneration[a]?.dataValues?.employee_master.employee_data.name, getDetailRemuneration[a]?.dataValues?.employee_type, getDetailRemuneration[a]?.dataValues?.start_date ? moment(getDetailRemuneration[a]?.dataValues?.start_date).format('DD MMM YYYY') : moment(getDetailRemuneration[a]?.dataValues?.employee_master.start_date).format('DD MMM YYYY'), getDetailRemuneration[a]?.dataValues?.end_date ? moment(getDetailRemuneration[a]?.dataValues?.end_date).format('DD MMM YYYY') : moment(getDetailRemuneration[a]?.dataValues?.employee_master.end_date).format('DD MMM YYYY'), thp, sisa_kontrak, basic_salary, tunjangan_posisi, kompensasi, thr, lembur, rapel, bonus, lainlain, iuaran_jkk_company, iuaran_jkm_company, iuaran_jht_company, iuaran_jp_company, total_iuran, premiBPJSKES, `${countGrandTotalPajakTer}%`, pajak, kriling, potongan_absen, deduction_lainlain, iuaran_jht_employee, iuaran_jp_employee, premi_bpjskes_company, tot_potongan_gaji, net_salary, total_tani])
+                    valColumn.push([a + 1, getDetailRemuneration[a]?.dataValues?.employee_master.employee_data.name, getDetailRemuneration[a]?.dataValues?.employee_type, getDetailRemuneration[a]?.dataValues?.start_date ? moment(getDetailRemuneration[a]?.dataValues?.start_date).format('DD MMM YYYY') : moment(getDetailRemuneration[a]?.dataValues?.employee_master.start_date).format('DD MMM YYYY'), getDetailRemuneration[a]?.dataValues?.end_date ? moment(getDetailRemuneration[a]?.dataValues?.end_date).format('DD MMM YYYY') : moment(getDetailRemuneration[a]?.dataValues?.employee_master.end_date).format('DD MMM YYYY'), thp, Math.round(sisa_kontrak), basic_salary, tunjangan_posisi, kompensasi, thr, lembur, rapel, bonus, lainlain, iuaran_jkk_company, iuaran_jkm_company, iuaran_jht_company, iuaran_jp_company, total_iuran, premiBPJSKES, `${countGrandTotalPajakTer}%`, pajak, kriling, potongan_absen, deduction_lainlain, iuaran_jht_employee, iuaran_jp_employee, premi_bpjskes_company, tot_potongan_gaji, net_salary, total_tani])
 
                     // row to sheet remuneration sisa kontrak
-                    dataSheet2.push([a + 1, getDetailRemuneration[a]?.dataValues?.employee_master.employee_data.name, getDetailRemuneration[a]?.dataValues?.employee_type, getDetailRemuneration[a]?.dataValues?.start_date ? moment(getDetailRemuneration[a]?.dataValues?.start_date).format('DD MMM YYYY') : moment(getDetailRemuneration[a]?.dataValues?.employee_master.start_date).format('DD MMM YYYY'), getDetailRemuneration[a]?.dataValues?.end_date ? moment(getDetailRemuneration[a]?.dataValues?.end_date).format('DD MMM YYYY') : moment(getDetailRemuneration[a]?.dataValues?.employee_master.end_date).format('DD MMM YYYY'), durasi_kontrak, thp, sisa_kontrak, basic_salary_contract, tunjangan_posisi_contract, kompensasi, thr, lembur, rapel, bonus, lainlain, iuaran_jkk_company_contract, iuaran_jkm_company_contract, iuaran_jht_company_contract, iuaran_jp_company_contract, total_iuran_contract, premiBPJSKES_contract, `${countGrandTotalPajakTerSisaKontrak}%`, pajak_contract, kriling, potongan_absen, deduction_lainlain, iuaran_jht_employee_contract, iuaran_jp_employee_contract, total_iuran_bpstk_contract, premi_bpjskes_company_contract, tot_potongan_gaji_contract, net_salary_contact, total_tani_contact, totals_tani_mount, subTotal])
-
+                    dataSheet2.push([a + 1, getDetailRemuneration[a]?.dataValues?.employee_master.employee_data.name, getDetailRemuneration[a]?.dataValues?.employee_type, getDetailRemuneration[a]?.dataValues?.start_date ? moment(getDetailRemuneration[a]?.dataValues?.start_date).format('DD MMM YYYY') : moment(getDetailRemuneration[a]?.dataValues?.employee_master.start_date).format('DD MMM YYYY'), getDetailRemuneration[a]?.dataValues?.end_date ? moment(getDetailRemuneration[a]?.dataValues?.end_date).format('DD MMM YYYY') : moment(getDetailRemuneration[a]?.dataValues?.employee_master.end_date).format('DD MMM YYYY'), Math.round(durasi_kontrak), thp, Math.round(sisa_kontrak), basic_salary_contract, tunjangan_posisi_contract, kompensasi, thr, lembur, rapel, bonus, lainlain, iuaran_jkk_company_contract, iuaran_jkm_company_contract, iuaran_jht_company_contract, iuaran_jp_company_contract, total_iuran_contract, premiBPJSKES_contract, `${countGrandTotalPajakTerSisaKontrak}%`, pajak_contract, kriling, potongan_absen, deduction_lainlain, iuaran_jht_employee_contract, iuaran_jp_employee_contract, total_iuran_bpstk_contract, premi_bpjskes_company_contract, tot_potongan_gaji_contract, net_salary_contact, total_tani_contact, totals_tani_mount, subTotal])
                 }
 
                 // // get name jobprovider

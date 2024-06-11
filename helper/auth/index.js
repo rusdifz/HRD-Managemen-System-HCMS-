@@ -65,28 +65,6 @@ class authHelper {
                         }
                     }
                 }
-                // console.log(data.body);
-                // let passwordGenerate = "";
-                // const charset = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
-                // for (let i = 0; i < 8; i++) {
-                //     const randomIndex = Math.floor(Math.random() * charset.length);
-                //     passwordGenerate += charset.charAt(randomIndex);
-                // }
-
-                // const payload = {
-                //     name: data.body.name,
-                //     email: data.body.email,
-                //     password: sha256(passwordGenerate),
-                //     role: 'jobprovider'
-
-                // }
-
-                // sendEmai;
-                // const saveProvier = await users.create(payload)
-                // const { error, message } = sendEmailHelper.emailSend({ email: data.body.email, name: data.body.name, password: passwordGenerate })
-                // if (!saveProvier) {
-                //     return resolve({ error: true, result: 'registrasi gagal' })
-                // }
                 resolve({ error: null, result: '' })
             } catch (error) {
                 console.log(error);
