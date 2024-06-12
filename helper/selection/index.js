@@ -122,7 +122,7 @@ class selectionHelper {
                                 job_seeker_id: getCandidate[x]?.dataValues?.id,
                                 photo: photo || null,
                                 name: getCandidate[x]?.dataValues?.name,
-                                salary_exspectation: getCandidate[x]?.dataValues?.data_job_seeker[x]?.salary_exspectation || null,
+                                salary_expectation: getCandidate[x]?.dataValues?.data_job_seeker[x]?.salary_exspectation || null,
                                 education: getCandidate[x]?.dataValues?.data_education,
                                 finaly_selection: getCandidate[x]?.dataValues?.finaly_selection == 0 ? false : true,
                                 created_at: moment(getListCandidate[i]?.dataValues?.createdAt).format('DD MMM YYYY HH:mm a'),
