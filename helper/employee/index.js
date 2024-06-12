@@ -1087,7 +1087,6 @@ class employeeHelper {
                             fs.unlink(getDataDocument?.curriculum_vitae?.split(configEnv.base_url)[1], (err) => {
                                 if (err) {
                                     console.error('Error saat menghapus file:', err);
-                                    return;
                                 }
                                 console.log('hapus file success dan update success');
                             });
@@ -1098,7 +1097,6 @@ class employeeHelper {
                             fs.unlink(getDataDocument?.photo?.split(configEnv.base_url)[1], (err) => {
                                 if (err) {
                                     console.error('Error saat menghapus file:', err);
-                                    return;
                                 }
                                 console.log('hapus file success dan update success');
                             });
@@ -1109,7 +1107,6 @@ class employeeHelper {
                             fs.unlink(getDataDocument?.ktp?.split(configEnv.base_url)[1], (err) => {
                                 if (err) {
                                     console.error('Error saat menghapus file:', err);
-                                    return;
                                 }
                                 console.log('hapus file success dan update success');
                             });
@@ -1120,7 +1117,6 @@ class employeeHelper {
                             fs.unlink(getDataDocument?.kk?.split(configEnv.base_url)[1], (err) => {
                                 if (err) {
                                     console.error('Error saat menghapus file:', err);
-                                    return;
                                 }
                                 console.log('hapus file success dan update success');
                             });
@@ -1131,7 +1127,6 @@ class employeeHelper {
                             fs.unlink(getDataDocument?.npwp?.split(configEnv.base_url)[1], (err) => {
                                 if (err) {
                                     console.error('Error saat menghapus file:', err);
-                                    return;
                                 }
                                 console.log('hapus file success dan update success');
                             });
