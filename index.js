@@ -76,6 +76,7 @@ app.use(
         // { name: 'file_non_selection', maxCount: 1, maxSize: 5 * 1024 * 1024 },
         { name: 'file_non_selection', maxCount: 1 },
         { name: 'file_profile', maxCount: 1, maxSize: 5 * 1024 * 1024 },
+        { name: 'file_contract', maxCount: 1, maxSize: 5 * 1024 * 1024 },
     ])
 );
 app.use('/public/upload/', express.static(path.join(__dirname, '/public/upload/')))

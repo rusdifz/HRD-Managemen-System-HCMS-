@@ -188,6 +188,64 @@ class contactHelper {
             }
         });
     }
+    static uploadContract(data) {
+        return new Promise(async (resolve, reject) => {
+            try {
+                const getLasTracking = await document_tracking.findOne({
+                    attributes: ['batch_remuneration_id', 'status', 'job_provider_id', 'employee_id'],
+                    order: [['id', 'desc']]
+                })
+
+                if (!getLasTracking) return resolve({ error: true, result: { message: 'id tidak valid' } })
+                let status
+                if (getLasTracking.status === "sent") {
+                    status = "employee signed"
+                } else if (getLasTracking.status === "full signed") {
+                    status = "sent"
+                }
+                const payloadTracking = {
+                    batch_remuneration_id: getLasTracking?.batch_remuneration_id,
+                    job_provider_id: getLasTracking?.job_provider_id,
+                    employee_id: getLasTracking?.employee_id,
+                    file: `${configEnv?.base_url}${data?.files?.file_contract[0]?.path}`,
+                    status: status,
+                }
+
+                await document_tracking.create(payloadTracking)
+                return resolve({ error: null, result: { message: 'success' } })
+            } catch (error) {
+                reject(error)
+            }
+        })
+    }
+
+    static reUploadContract(data) {
+        return new Promise(async (resolve, reject) => {
+            try {
+                const checkData = await document_tracking.findByPk(data?.tracking_id)
+                if (!checkData) return resolve({ error: true, result: { message: 'id tidak valid' } })
+
+                if (data.files.file_contract) {
+                    if (checkData?.file) {
+                        fs.unlink(checkData?.file?.split(configEnv.base_url)[1], (err) => {
+                            if (err) {
+                                console.log('Error saat menghapus file:', err);
+                            }
+                            console.log('hapus file success dan update success');
+                        });
+                    }
+                }
+
+                await checkData.update({
+                    file: `${configEnv?.base_url}${data?.files?.file_contract[0]?.path}`,
+                })
+
+                resolve({ error: null, result: { message: 'success' } })
+            } catch (error) {
+                reject(error)
+            }
+        })
+    }
 
 
 }
