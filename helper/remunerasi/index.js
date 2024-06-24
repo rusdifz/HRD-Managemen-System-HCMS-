@@ -5,7 +5,6 @@ const { Sequelize } = require('sequelize');
 const XLSX = require('xlsx');
 const path = require('path')
 const fs = require('fs');
-
 const configEnv = process.env
 const Op = Sequelize.Op;
 
@@ -1002,6 +1001,23 @@ class remunerationHelper {
                 if (!checkData) {
                     return resolve({ error: true, result: { message: 'id tidak valid' } })
                 }
+
+                // validasi status approve di bulang yang sama
+                // const monthNumber = parseInt(data.params.month, 10);
+                const monthNumber = moment(new Date()).format('MM')
+                const yearNumber = moment(new Date()).format('YYYY');
+                const checkApprove = await remuneration_batch.findOne({
+                    where: {
+                        job_provider_id: data.job_provider_id,
+                        is_status: 'approved',
+                        [Op.and]: [
+                            Sequelize.where(Sequelize.fn('YEAR', Sequelize.col('createdAt')), yearNumber),
+                            Sequelize.where(Sequelize.fn('MONTH', Sequelize.col('createdAt')), monthNumber)
+                        ]
+                    }
+                })
+
+                if (checkApprove) return resolve({ error: true, result: { message: 'Terdapat Batch Approved pada bulan ini' } })
 
                 // / check jika status nya reject maka akan membuat batch baru
                 if (checkData?.is_status === "reject") {

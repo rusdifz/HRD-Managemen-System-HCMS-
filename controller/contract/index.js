@@ -29,7 +29,25 @@ module.exports = {
                 }
             });
         } catch (error) {
-            console.log(error);
+            res.status(400).json({ message: error.message })
+        }
+    },
+
+    async uploadContract(req, res) {
+        try {
+            const { tracking_id } = req.params
+            let isSuccess = false
+            if (tracking_id) {
+                const { error, result } = await contactHelper.reUploadContract({ tracking_id: tracking_id, files: req?.files })
+                if (error) return res.status(400).json(result)
+                isSuccess = true
+            } else {
+                const { error, result } = await contactHelper.uploadContract({ files: req?.files })
+                if (error) return res.status(400).json(result)
+                isSuccess = true
+            }
+            if (isSuccess) return res.status(200).json({ message: 'success' })
+        } catch (error) {
             res.status(400).json({ message: error.message })
         }
     }
