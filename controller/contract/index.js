@@ -39,12 +39,10 @@ module.exports = {
             const { tracking_id, batch_remuneration_id } = req.query
             let isSuccess = false
             if (tracking_id) {
-                console.log('reupload');
-                // const { error, result } = await contactHelper.reUploadContract({ tracking_id: tracking_id, files: req?.files })
-                // if (error) return res.status(400).json(result)
-                // isSuccess = true
+                const { error, result } = await contactHelper.reUploadContract({ tracking_id: tracking_id, files: req?.files })
+                if (error) return res.status(400).json(result)
+                isSuccess = true
             } else {
-                console.log('newupload');
                 const { error, result } = await contactHelper.uploadContract({ files: req?.files, user_id: userId, batch_remuneration_id: batch_remuneration_id })
                 if (error) return res.status(400).json(result)
                 isSuccess = true
