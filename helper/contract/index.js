@@ -201,9 +201,22 @@ class contactHelper {
     static uploadContract(data) {
         return new Promise(async (resolve, reject) => {
             try {
+
+                // get employee data
+                const getEmployeeData = await employee.findOne({
+                    where: {
+                        job_seeker_id: data?.user_id,
+                        is_active: "active"
+                    },
+                    order: [['createdAt', 'desc']],
+                    attributes: ['id', 'job_provider_id']
+                })
+
                 const getLasTracking = await document_tracking.findOne({
                     where: {
-
+                        employee_id: getEmployeeData?.id,
+                        job_provider_id: getEmployeeData?.job_provider_id,
+                        batch_remuneration_id: data?.batch_remuneration_id,
                     },
                     attributes: ['batch_remuneration_id', 'status', 'job_provider_id', 'employee_id'],
                     order: [['id', 'desc']]
@@ -213,8 +226,6 @@ class contactHelper {
                 let status
                 if (getLasTracking.status === "sent") {
                     status = "employee signed"
-                } else if (getLasTracking.status === "full signed") {
-                    status = "sent"
                 }
                 const payloadTracking = {
                     batch_remuneration_id: getLasTracking?.batch_remuneration_id,
