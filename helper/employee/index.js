@@ -425,6 +425,7 @@ class employeeHelper {
                             });
 
                             const objFiles = {
+                                id: valFilte?.id,
                                 request_type: getRequestType?.request_type,
                                 file: valFilte.file,
                                 status: valFilte.status,

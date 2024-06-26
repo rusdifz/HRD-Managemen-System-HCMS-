@@ -71,11 +71,15 @@ class contactHelper {
                                 });
 
                                 // Loop melalui hasil filter
-                                for (const valFilte of filteredData) {
+                                // for (const valFilte of filteredData) {
+                                for (let c = 0; c < filteredData.length; c++) {
 
 
                                     // combine period and provider name
-                                    objTracking.period = `${valFilte?.datas_job_provider?.name} periode ${b + 1}`
+                                    // objTracking.period = `${valFilte?.datas_job_provider?.name} periode ${b + 1}`
+                                    objTracking.period = `${filteredData[c]?.datas_job_provider?.name} periode ${b + 1}`
+
+
 
                                     // get request type 
                                     const getRequestType = await remuneration_detail.findOne({
@@ -87,14 +91,26 @@ class contactHelper {
                                     });
 
                                     const objFiles = {
-                                        id: valFilte.id,
+                                        id: filteredData[c].id,
                                         request_type: getRequestType?.request_type || null,
-                                        file: valFilte.file,
-                                        status: valFilte.status,
-                                        create_at: moment(valFilte.createdAt).format('YYYY-MM-DD HH:mm')
+                                        file: filteredData[c].file,
+                                        status: filteredData[c].status,
+                                        create_at: moment(filteredData[c].createdAt).format('YYYY-MM-DD HH:mm'),
                                     };
 
+                                    // if (filteredData[c].status == "sent") {
+                                    //     objTracking.next_status = "employee signed"
+                                    // }
+                                    // const objFiles = {
+                                    //     id: valFilte.id,
+                                    //     request_type: getRequestType?.request_type || null,
+                                    //     file: valFilte.file,
+                                    //     status: valFilte.status,
+                                    //     create_at: moment(valFilte.createdAt).format('YYYY-MM-DD HH:mm')
+                                    // };
+
                                     objTracking.files.push(objFiles);
+
 
                                 }
                                 dataAll.push(objTracking)
