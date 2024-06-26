@@ -61,6 +61,7 @@ class contactHelper {
                             for (let b = 0; b < uniqueSpvIds.length; b++) {
                                 let objTracking = {
                                     // period: b + 1,
+                                    batch_remuneration_id: uniqueSpvIds[b],
                                     period: null,
                                     files: []
                                 }
@@ -96,19 +97,12 @@ class contactHelper {
                                         file: filteredData[c].file,
                                         status: filteredData[c].status,
                                         create_at: moment(filteredData[c].createdAt).format('YYYY-MM-DD HH:mm'),
+                                        next_status: null
                                     };
 
-                                    // if (filteredData[c].status == "sent") {
-                                    //     objTracking.next_status = "employee signed"
-                                    // }
-                                    // const objFiles = {
-                                    //     id: valFilte.id,
-                                    //     request_type: getRequestType?.request_type || null,
-                                    //     file: valFilte.file,
-                                    //     status: valFilte.status,
-                                    //     create_at: moment(valFilte.createdAt).format('YYYY-MM-DD HH:mm')
-                                    // };
-
+                                    if (filteredData[c].status == "sent") {
+                                        objFiles.next_status = "employee signed"
+                                    }
                                     objTracking.files.push(objFiles);
 
 
@@ -208,6 +202,9 @@ class contactHelper {
         return new Promise(async (resolve, reject) => {
             try {
                 const getLasTracking = await document_tracking.findOne({
+                    where: {
+
+                    },
                     attributes: ['batch_remuneration_id', 'status', 'job_provider_id', 'employee_id'],
                     order: [['id', 'desc']]
                 })

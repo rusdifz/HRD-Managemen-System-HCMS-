@@ -404,6 +404,7 @@ class employeeHelper {
                 if (uniqueSpvIds && uniqueSpvIds.length > 0) {
                     for (let b = 0; b < uniqueSpvIds.length; b++) {
                         let objTracking = {
+                            batch_remuneration_id: uniqueSpvIds[b],
                             period: b + 1,
                             files: []
                         }
