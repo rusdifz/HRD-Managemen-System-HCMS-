@@ -2015,7 +2015,7 @@ class selectionHelper {
                 const worksheet = workbook.Sheets[firstSheetName];
 
                 // Konversi worksheet menjadi objek JSON
-                const dataRow = XLSX.utils.sheet_to_json(worksheet);
+                const dataRows = XLSX.utils.sheet_to_json(worksheet);
 
                 let dataExperince = []
                 let dataEducation = []
@@ -2040,169 +2040,221 @@ class selectionHelper {
 
                 const repeatCount = `${employeeNonSelectionCount}`.repeat(4);
                 const genereteJobPostId = `nonselection_${repeatCount}`
-                if (dataRow.length < 1) return resolve({ error: true, result: { message: 'data di file kosong' } })
+                if (dataRows.length < 1) return resolve({ error: true, result: { message: 'data di file kosong' } })
 
-                for (let a = 0; a < dataRow?.length; a++) {
 
-                    // random password
-                    let passwordGenerate = "";
-                    const charset = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
-                    for (let i = 0; i < 8; i++) {
-                        const randomIndex = Math.floor(Math.random() * charset.length);
-                        passwordGenerate += charset.charAt(randomIndex);
+                // let chekcEmail
+                let emailsToCheck = [];
+                let nikToCheck = [];
+                for (let i = 0; i < dataRows.length; i++) {
+                    const member = dataRows[i].email;
+                    const checkNik = dataRows[i].nik_ktp;
+                    emailsToCheck.push(member);
+                    nikToCheck.push(checkNik);
+                    // member.forEach(val => {
+                    // });
+                };
+                // Melakukan pencarian untuk setiap email
+                const promises = emailsToCheck.map((email) => {
+                    return users.findOne({ where: { email } });
+                });
+                // Melakukan pencarian untuk setiap email
+                const promisesNik = nikToCheck.map((nik) => {
+                    return job_seeker.findOne({ where: { identity_number: nik } });
+                });
+
+                // Menunggu semua pencarian selesai
+                const results = await Promise.all(promises);
+                const resultsNIK = await Promise.all(promisesNik);
+
+                // Melakukan sesuatu dengan hasil pencarian
+                let messageValidateEmail = []
+                let datasDumplicate = []
+                results.forEach((result, index) => {
+                    if (result) {
+                        const error = `${emailsToCheck[index]} sudah terdaftar`
+                        messageValidateEmail.push({ error })
+                        datasDumplicate.push({ email: emailsToCheck[index] })
                     }
-
-                    // body send to users
-                    const payloadSend = {
-                        name: dataRow[a]?.nama ? dataRow[a]?.nama : null,
-                        email: dataRow[a]?.email ? dataRow[a]?.email : null,
-                        password: sha256(passwordGenerate),
-                        role: 'jobseeker'
+                })
+                resultsNIK.forEach((result, index) => {
+                    if (result) {
+                        const error = `nik ${nikToCheck[index]} sudah terdaftar`
+                        messageValidateEmail.push({ error })
+                        datasDumplicate.push({ nik: nikToCheck[index] })
                     }
+                })
 
 
-                    // create to users
-                    const saveUsers = await users.create(payloadSend)
-                    if (!saveUsers) {
-                        return resolve({ result: 'tambah data gagal', error: true })
-                    }
-
-                    // send email
-                    const { error, message } = sendEmailHelper.emailSend({ email: dataRow[a]?.email, name: dataRow[a]?.nama, password: passwordGenerate })
-                    if (error) {
-                        return resolve({ error: true, result: message })
-                    }
+                const dataRow = dataRows.filter((valCheck) => {
+                    return !datasDumplicate.some((dataItem) => {
+                        return (dataItem.email === valCheck?.email && dataItem.nik_ktp === valCheck?.nik);
+                    });
+                });
 
 
-                    // body send to jobseeker
-                    const payloadToJObseeker = {
-                        id: nanoid(),
-                        user_id: saveUsers?.id,
-                        gender: dataRow[a]?.jenis_kelamin ? dataRow[a]?.jenis_kelamin : null,
-                        place_birth: dataRow[a]?.tempat_lahir ? dataRow[a]?.tempat_lahir : null,
-                        date_birth: dataRow[a]?.tanggal_lahir ? moment(dataRow[a]?.tanggal_lahir).format('YYYY-MM-DD h:mm:ss') : null,
-                        linkedin: dataRow[a]?.url_linkedin ? dataRow[a]?.url_linkedin : null,
-                        handphone: dataRow[a]?.nomor_hp ? dataRow[a]?.nomor_hp : null,
-                        residential_address: dataRow[a]?.alamat_domisili ? dataRow[a]?.alamat_domisili : null,
-                        address_on_identity_card: dataRow[a]?.alamat_sesuai_ktp ? dataRow[a]?.alamat_sesuai_ktp : null,
-                        marital_status: dataRow[a]?.status_pernikahan ? dataRow[a]?.status_pernikahan : null,
-                        identity_number: dataRow[a]?.nik_ktp ? dataRow[a]?.nik_ktp : null,
-                        npwp_number: dataRow[a]?.npwp ? dataRow[a]?.npwp : null,
-                        bpjskes: dataRow[a]?.nomor_bpjs ? dataRow[a]?.nomor_bpjs : null,
-                        bpjstik: dataRow[a]?.nomor_bpjstk ? dataRow[a]?.nomor_bpjstk : null,
-                        bank_account_number: dataRow[a]?.nomor_rekening ? dataRow[a]?.nomor_rekening : null,
-                        bank_account_name: dataRow[a]?.nama_rekening ? dataRow[a]?.nama_rekening : null,
-                        bank_name: dataRow[a]?.nama_bank ? dataRow[a]?.nama_bank : null,
-                        emergency_number: dataRow[a]?.nomor_kontak_darurat ? dataRow[a]?.nomor_kontak_darurat : null,
-                        emergency_name: dataRow[a]?.nama_kontak_darurat ? dataRow[a]?.nama_kontak_darurat : null,
-                        emergency_status: dataRow[a]?.hubungan_dengan_kontak_darurat ? dataRow[a]?.hubungan_dengan_kontak_darurat : null,
-                        scope: dataRow[a]?.ruang_lingkup_pekerjaan ? dataRow[a]?.ruang_lingkup_pekerjaan : null,
-                        work_position: null,
-                        salary_exspectation: dataRow[a]?.THP ? dataRow[a]?.THP : null,
-                    }
-                    // save to table job_seeker
-                    const saveJobSeeker = await job_seeker.create(payloadToJObseeker)
-                    if (!saveJobSeeker) {
-                        return resolve({ result: 'tambah data gagal', error: true })
-                    }
-
-
-                    // // experience 
-                    for (let b = 1; b <= 5; b++) {
-                        const company_name = `nama_perusahaan_pengalaman_${b}`
-                        const employment_contract = `jenis_kontrak_pengalaman_${b}`
-                        const start_working = `tanggal_masuk_pengalaman_${b}`
-                        const end_working = `tanggal_keluar_pengalaman_${b}`
-                        const location = `lokasi_kerja_pengalaman_${b}`
-                        const departments = `role_pengalaman_${b}`
-
-                        // if (dataRow[a]?.[departments] && dataRow[a]?.[company_name] && dataRow[a]?.[employment_contract] && dataRow[a]?.[start_working] && dataRow[a]?.[end_working] && dataRow[a]?.[location]) {
-                        if (dataRow[a]?.[company_name]) {
-                            const payloadSendExperience = {
-                                id: nanoid(),
-                                job_seeker_id: saveUsers?.id,
-                                department: dataRow[a]?.[departments] ? dataRow[a]?.[departments] : null,
-                                company_name: dataRow[a]?.[company_name] ? dataRow[a]?.[company_name] : null,
-                                employment_contract: dataRow[a]?.[employment_contract] ? dataRow[a]?.[employment_contract] : null,
-                                start_working: dataRow[a]?.[start_working] ? moment(dataRow[a]?.[start_working]).format('YYYY-MM-DD h:mm:ss') : null,
-                                end_working: dataRow[a]?.[end_working] ? moment(dataRow[a]?.[end_working]).format('YYYY-MM-DD h:mm:ss') : null,
-                                location: dataRow[a]?.[location] ? dataRow[a]?.[location] : null
-                            }
-                            dataExperince.push(payloadSendExperience)
+                if (dataRow.length > 0) {
+                    for (let a = 0; a < dataRow?.length; a++) {
+                        // random password
+                        let passwordGenerate = "";
+                        const charset = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+                        for (let i = 0; i < 8; i++) {
+                            const randomIndex = Math.floor(Math.random() * charset.length);
+                            passwordGenerate += charset.charAt(randomIndex);
                         }
-                    }
 
-                    // //education
-                    for (let c = 1; c <= 3; c++) {
-                        const institute_name = `nama_institusi_pendidikan_${c}`
-                        const degree = `jenjang_pendidikan_${c}`
-                        const education_program = `jurusan_pendidikan_${c}`
-                        const start_study = `tanggal_masuk_pendidikan_${c}`
-                        const end_study = `tanggal_keluar_pendidikan_${c}`
-                        const ipk = `nilai_pendidikan_${c}`
-
-                        // if (dataRow[a]?.[departments] && dataRow[a]?.[company_name] && dataRow[a]?.[employment_contract] && dataRow[a]?.[start_working] && dataRow[a]?.[end_working] && dataRow[a]?.[location]) {
-                        if (dataRow[a]?.[institute_name]) {
-                            const payloadSendEducation = {
-                                id: nanoid(),
-                                job_seeker_id: saveUsers?.id,
-                                institute_name: dataRow[a]?.[institute_name] ? dataRow[a]?.[institute_name] : null,
-                                degree: dataRow[a]?.[degree] ? dataRow[a]?.[degree] : null,
-                                education_program: dataRow[a]?.[education_program] ? dataRow[a]?.[education_program] : null,
-                                start_study: dataRow[a]?.[start_study] ? moment(dataRow[a]?.[start_study]).format('YYYY-MM-DD h:mm:ss') : null,
-                                end_study: dataRow[a]?.[end_study] ? moment(dataRow[a]?.[end_study]).format('YYYY-MM-DD h:mm:ss') : null,
-                                ipk: dataRow[a]?.[ipk] ? dataRow[a]?.[ipk] : null,
-                            }
-
-                            dataEducation.push(payloadSendEducation)
+                        // body send to users
+                        const payloadSend = {
+                            name: dataRow[a]?.nama ? dataRow[a]?.nama : null,
+                            email: dataRow[a]?.email ? dataRow[a]?.email : null,
+                            password: sha256(passwordGenerate),
+                            role: 'jobseeker'
                         }
-                    }
 
-                    // // sertificate
-                    for (let c = 1; c <= 5; c++) {
-                        const certificate_name = `nama_sertifikat_${c}`
-                        const organizer = `lembaga_sertifikat_${c}`
-                        const scores = `nilai_sertifikat_${c}`
-                        const certificate_year = `tahun_sertifikat_${c}`
 
-                        // if (dataRow[a]?.[departments] && dataRow[a]?.[company_name] && dataRow[a]?.[employment_contract] && dataRow[a]?.[start_working] && dataRow[a]?.[end_working] && dataRow[a]?.[location]) {
-                        if (dataRow[a]?.[certificate_name]) {
-                            const payloadSendSertificate = {
-                                id: nanoid(),
-                                job_seeker_id: saveUsers?.id,
-                                name: dataRow[a]?.nama ? dataRow[a]?.nama : null,
-                                certificate_name: dataRow[a]?.[certificate_name] ? dataRow[a]?.[certificate_name] : null,
-                                organizer: dataRow[a]?.[organizer] ? dataRow[a]?.[organizer] : null,
-                                scores: dataRow[a]?.[scores] ? dataRow[a]?.[scores] : null,
-                                certificate_year: dataRow[a]?.[certificate_year] ? dataRow[a]?.[certificate_year] : null,
-                            }
-                            dataSertificate.push(payloadSendSertificate)
+                        // create to users
+                        const saveUsers = await users.create(payloadSend)
+                        if (!saveUsers) {
+                            return resolve({ result: 'tambah data gagal', error: true })
                         }
-                    }
 
-                    // save data employe
-                    const plus = 1 + a
-                    const payloadSendEmployee = {
-                        id: nanoid(),
-                        registration_number_employees: `${moment(new Date()).format('YYMM')}${String(employeeCount + plus).padStart(5, '0')}`,
-                        job_provider_id: data.job_provider_id,
-                        job_seeker_id: saveUsers?.id,
-                        // job_level_id: null,
-                        // job_specialist_id: null,
-                        // employee_type: null,
-                        salary: dataRow[a]?.THP ? dataRow[a]?.THP : null,
-                        start_date: dataRow[a].tanggal_awal_kontrak ? moment(dataRow[a].tanggal_awal_kontrak).format('YYYY-MM-DD') : null,
-                        end_date: dataRow[a].tanggal_akhir_kontrak ? moment(dataRow[a].tanggal_akhir_kontrak).format('YYYY-MM-DD') : null,
-                        selection_type: "non_selection",
-                        new_hiring: "false",
-                        is_active: "tahap 2",
-                        job_post_id: genereteJobPostId,
-                        ptkp_status: dataRow[a]?.status_ptkp ? dataRow[a]?.status_ptkp : null,
-                        company_registration_number: dataRow[a].nik_perusahaan ? dataRow[a].nik_perusahaan : null,
-                    }
+                        // send email
+                        const { error, message } = sendEmailHelper.emailSend({ email: dataRow[a]?.email, name: dataRow[a]?.nama, password: passwordGenerate })
+                        if (error) {
+                            return resolve({ error: true, result: message })
+                        }
 
-                    // save data employ
-                    const saveEmloyee = await employee.create(payloadSendEmployee)
+
+                        // body send to jobseeker
+                        const payloadToJObseeker = {
+                            id: nanoid(),
+                            user_id: saveUsers?.id,
+                            gender: dataRow[a]?.jenis_kelamin ? dataRow[a]?.jenis_kelamin : null,
+                            place_birth: dataRow[a]?.tempat_lahir ? dataRow[a]?.tempat_lahir : null,
+                            date_birth: dataRow[a]?.tanggal_lahir ? moment(dataRow[a]?.tanggal_lahir).format('YYYY-MM-DD h:mm:ss') : null,
+                            linkedin: dataRow[a]?.url_linkedin ? dataRow[a]?.url_linkedin : null,
+                            handphone: dataRow[a]?.nomor_hp ? dataRow[a]?.nomor_hp : null,
+                            residential_address: dataRow[a]?.alamat_domisili ? dataRow[a]?.alamat_domisili : null,
+                            address_on_identity_card: dataRow[a]?.alamat_sesuai_ktp ? dataRow[a]?.alamat_sesuai_ktp : null,
+                            marital_status: dataRow[a]?.status_pernikahan ? dataRow[a]?.status_pernikahan : null,
+                            identity_number: dataRow[a]?.nik_ktp ? dataRow[a]?.nik_ktp : null,
+                            npwp_number: dataRow[a]?.npwp ? dataRow[a]?.npwp : null,
+                            bpjskes: dataRow[a]?.nomor_bpjs ? dataRow[a]?.nomor_bpjs : null,
+                            bpjstik: dataRow[a]?.nomor_bpjstk ? dataRow[a]?.nomor_bpjstk : null,
+                            bank_account_number: dataRow[a]?.nomor_rekening ? dataRow[a]?.nomor_rekening : null,
+                            bank_account_name: dataRow[a]?.nama_rekening ? dataRow[a]?.nama_rekening : null,
+                            bank_name: dataRow[a]?.nama_bank ? dataRow[a]?.nama_bank : null,
+                            emergency_number: dataRow[a]?.nomor_kontak_darurat ? dataRow[a]?.nomor_kontak_darurat : null,
+                            emergency_name: dataRow[a]?.nama_kontak_darurat ? dataRow[a]?.nama_kontak_darurat : null,
+                            emergency_status: dataRow[a]?.hubungan_dengan_kontak_darurat ? dataRow[a]?.hubungan_dengan_kontak_darurat : null,
+                            scope: dataRow[a]?.ruang_lingkup_pekerjaan ? dataRow[a]?.ruang_lingkup_pekerjaan : null,
+                            work_position: null,
+                            salary_exspectation: dataRow[a]?.THP ? dataRow[a]?.THP : null,
+                        }
+                        // save to table job_seeker
+                        const saveJobSeeker = await job_seeker.create(payloadToJObseeker)
+                        if (!saveJobSeeker) {
+                            return resolve({ result: 'tambah data gagal', error: true })
+                        }
+
+
+                        // // experience 
+                        for (let b = 1; b <= 5; b++) {
+                            const company_name = `nama_perusahaan_pengalaman_${b}`
+                            const employment_contract = `jenis_kontrak_pengalaman_${b}`
+                            const start_working = `tanggal_masuk_pengalaman_${b}`
+                            const end_working = `tanggal_keluar_pengalaman_${b}`
+                            const location = `lokasi_kerja_pengalaman_${b}`
+                            const departments = `role_pengalaman_${b}`
+
+                            // if (dataRow[a]?.[departments] && dataRow[a]?.[company_name] && dataRow[a]?.[employment_contract] && dataRow[a]?.[start_working] && dataRow[a]?.[end_working] && dataRow[a]?.[location]) {
+                            if (dataRow[a]?.[company_name]) {
+                                const payloadSendExperience = {
+                                    id: nanoid(),
+                                    job_seeker_id: saveUsers?.id,
+                                    department: dataRow[a]?.[departments] ? dataRow[a]?.[departments] : null,
+                                    company_name: dataRow[a]?.[company_name] ? dataRow[a]?.[company_name] : null,
+                                    employment_contract: dataRow[a]?.[employment_contract] ? dataRow[a]?.[employment_contract] : null,
+                                    start_working: dataRow[a]?.[start_working] ? moment(dataRow[a]?.[start_working]).format('YYYY-MM-DD h:mm:ss') : null,
+                                    end_working: dataRow[a]?.[end_working] ? moment(dataRow[a]?.[end_working]).format('YYYY-MM-DD h:mm:ss') : null,
+                                    location: dataRow[a]?.[location] ? dataRow[a]?.[location] : null
+                                }
+                                dataExperince.push(payloadSendExperience)
+                            }
+                        }
+
+                        // //education
+                        for (let c = 1; c <= 3; c++) {
+                            const institute_name = `nama_institusi_pendidikan_${c}`
+                            const degree = `jenjang_pendidikan_${c}`
+                            const education_program = `jurusan_pendidikan_${c}`
+                            const start_study = `tanggal_masuk_pendidikan_${c}`
+                            const end_study = `tanggal_keluar_pendidikan_${c}`
+                            const ipk = `nilai_pendidikan_${c}`
+
+                            // if (dataRow[a]?.[departments] && dataRow[a]?.[company_name] && dataRow[a]?.[employment_contract] && dataRow[a]?.[start_working] && dataRow[a]?.[end_working] && dataRow[a]?.[location]) {
+                            if (dataRow[a]?.[institute_name]) {
+                                const payloadSendEducation = {
+                                    id: nanoid(),
+                                    job_seeker_id: saveUsers?.id,
+                                    institute_name: dataRow[a]?.[institute_name] ? dataRow[a]?.[institute_name] : null,
+                                    degree: dataRow[a]?.[degree] ? dataRow[a]?.[degree] : null,
+                                    education_program: dataRow[a]?.[education_program] ? dataRow[a]?.[education_program] : null,
+                                    start_study: dataRow[a]?.[start_study] ? moment(dataRow[a]?.[start_study]).format('YYYY-MM-DD h:mm:ss') : null,
+                                    end_study: dataRow[a]?.[end_study] ? moment(dataRow[a]?.[end_study]).format('YYYY-MM-DD h:mm:ss') : null,
+                                    ipk: dataRow[a]?.[ipk] ? dataRow[a]?.[ipk] : null,
+                                }
+
+                                dataEducation.push(payloadSendEducation)
+                            }
+                        }
+
+                        // // sertificate
+                        for (let c = 1; c <= 5; c++) {
+                            const certificate_name = `nama_sertifikat_${c}`
+                            const organizer = `lembaga_sertifikat_${c}`
+                            const scores = `nilai_sertifikat_${c}`
+                            const certificate_year = `tahun_sertifikat_${c}`
+
+                            // if (dataRow[a]?.[departments] && dataRow[a]?.[company_name] && dataRow[a]?.[employment_contract] && dataRow[a]?.[start_working] && dataRow[a]?.[end_working] && dataRow[a]?.[location]) {
+                            if (dataRow[a]?.[certificate_name]) {
+                                const payloadSendSertificate = {
+                                    id: nanoid(),
+                                    job_seeker_id: saveUsers?.id,
+                                    name: dataRow[a]?.nama ? dataRow[a]?.nama : null,
+                                    certificate_name: dataRow[a]?.[certificate_name] ? dataRow[a]?.[certificate_name] : null,
+                                    organizer: dataRow[a]?.[organizer] ? dataRow[a]?.[organizer] : null,
+                                    scores: dataRow[a]?.[scores] ? dataRow[a]?.[scores] : null,
+                                    certificate_year: dataRow[a]?.[certificate_year] ? dataRow[a]?.[certificate_year] : null,
+                                }
+                                dataSertificate.push(payloadSendSertificate)
+                            }
+                        }
+
+                        // save data employe
+                        const plus = 1 + a
+                        const payloadSendEmployee = {
+                            id: nanoid(),
+                            registration_number_employees: `${moment(new Date()).format('YYMM')}${String(employeeCount + plus).padStart(5, '0')}`,
+                            job_provider_id: data.job_provider_id,
+                            job_seeker_id: saveUsers?.id,
+                            // job_level_id: null,
+                            // job_specialist_id: null,
+                            // employee_type: null,
+                            salary: dataRow[a]?.THP ? dataRow[a]?.THP : null,
+                            start_date: dataRow[a].tanggal_awal_kontrak ? moment(dataRow[a].tanggal_awal_kontrak).format('YYYY-MM-DD') : null,
+                            end_date: dataRow[a].tanggal_akhir_kontrak ? moment(dataRow[a].tanggal_akhir_kontrak).format('YYYY-MM-DD') : null,
+                            selection_type: "non_selection",
+                            new_hiring: "false",
+                            is_active: "tahap 2",
+                            job_post_id: genereteJobPostId,
+                            ptkp_status: dataRow[a]?.status_ptkp ? dataRow[a]?.status_ptkp : null,
+                            company_registration_number: dataRow[a].nik_perusahaan ? dataRow[a].nik_perusahaan : null,
+                        }
+
+                        // save data employ
+                        const saveEmloyee = await employee.create(payloadSendEmployee)
+                    }
                 }
 
                 // save to table expereince job seeker
@@ -2241,7 +2293,7 @@ class selectionHelper {
                 });
 
 
-                resolve({ error: null, result: { message: 'success', data: { job_post_id: genereteJobPostId } } })
+                resolve({ error: null, result: { message: 'success', data: { job_post_id: genereteJobPostId, validate_data: datasDumplicate.length > 0 ? datasDumplicate : null } } })
             } catch (error) {
                 reject(error)
             }

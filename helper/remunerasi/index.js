@@ -273,7 +273,7 @@ class remunerationHelper {
 
                     const objData = {
                         id: getRemunerationDetail[i]?.id,
-                        employee_photo: getRemunerationDetail[i]?.employee_master?.employee_data?.dataValues?.data_document[0].photo,
+                        employee_photo: getRemunerationDetail[i]?.employee_master?.employee_data?.dataValues?.data_document[0]?.photo || null,
                         employee_name: getRemunerationDetail[i]?.employee_master?.employee_data?.name,
                         employee_type: getRemunerationDetail[i]?.dataValues?.employee_type ? getRemunerationDetail[i]?.dataValues?.employee_type : getRemunerationDetail[i]?.employee_master?.employee_type,
                         salary: getRemunerationDetail[i]?.dataValues?.salary ? getRemunerationDetail[i]?.dataValues?.salary : getRemunerationDetail[i]?.employee_master?.salary,
