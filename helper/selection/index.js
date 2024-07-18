@@ -578,6 +578,9 @@ class selectionHelper {
     static inputScoring(data) {
         return new Promise(async (resolve, reject) => {
             try {
+
+                if (!data?.body?.score) return resolve({ error: true, result: { message: 'nilai tidak boleh kosong' } })
+                if (data?.body?.score > 100) return resolve({ error: true, result: { message: 'nilai tidak boleh melebihi 100' } })
                 const saveScore = await apply_job_answer.update({
                     scoring: data.body.score
                 }, {

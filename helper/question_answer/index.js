@@ -441,13 +441,21 @@ class questionHelper {
                     }
                 })
 
+                console.log({
+                    job_seeker_id: data.job_seeker_id,
+                    job_post_id: data.job_post_id,
+                    pretest_modul_detail_id: data.pretest_modul_detail_id,
+                })
                 let duration = 0
                 if (getTempTime) {
-                    const startTime = moment(getTempTime.start_time).format('YYYY-MM-DD HH:mm:ss')
+
+                    const startTime = moment.utc(getTempTime.start_time).format('YYYY-MM-DD HH:mm:ss')
                     const endTime = moment(new Date()).format('YYYY-MM-DD HH:mm:ss')
                     duration = moment.utc(moment(endTime, "YYYY-MM-DD HH:mm:ss").diff(moment(startTime, "YYYY-MM-DD HH:mm:ss"))).format("HH:mm:ss");
 
                 }
+
+                console.log(duration, 'duration XXX')
 
 
 
