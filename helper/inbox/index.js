@@ -163,7 +163,7 @@ class inboxHelper {
                     where: {
                         room_message_id: data?.room_message_id
                     },
-                    order: [['createdAt', 'asc']]
+                    order: [['id', 'asc']]
                 })
 
                 if (!getDetail) {
