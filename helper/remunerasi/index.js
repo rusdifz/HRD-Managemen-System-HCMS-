@@ -923,16 +923,31 @@ class remunerationHelper {
         return new Promise(async (resolve, reject) => {
             try {
 
+                // const checkData = await remuneration_batch.findOne({
+                //     where: {
+                //         id: data.batch_remuneration_id,
+                //         job_provider_id: data.job_provider_id,
+                //     }
+                // })
+
+                const monthNumber = moment(new Date()).format('MM')
+                const yearNumber = moment(new Date()).format('YYYY');
                 const checkData = await remuneration_batch.findOne({
                     where: {
-                        id: data.batch_remuneration_id,
                         job_provider_id: data.job_provider_id,
+                        is_status: 'approved',
+                        [Op.and]: [
+                            Sequelize.where(Sequelize.fn('YEAR', Sequelize.col('createdAt')), yearNumber),
+                            Sequelize.where(Sequelize.fn('MONTH', Sequelize.col('createdAt')), monthNumber)
+                        ]
                     }
                 })
 
-                if (!checkData) {
-                    return resolve({ error: true, result: { message: 'id tidak valid' } })
-                }
+                if (checkData) return resolve({ error: true, result: { message: 'Sudah Ada Pengajuan pada bulan ini' } })
+
+                // if (!checkData) {
+                //     return resolve({ error: true, result: { message: 'id tidak valid' } })
+                // }
 
                 // update status 
 
