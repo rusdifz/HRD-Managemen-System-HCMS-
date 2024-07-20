@@ -866,13 +866,19 @@ class remunerationHelper {
     static getRemunerationByStatus(data) {
         return new Promise(async (resolve, reject) => {
             try {
-                console.log(data.job_provider_id);
+                const whereClouse = {
+                    job_provider_id: data.job_provider_id,
+                }
+
+
+                if (data.status == "approved") {
+                    whereClouse.is_status = { [Op.in]: ['approved', 'revised'] }
+                } else {
+                    whereClouse.is_status = data.status
+                }
                 // get remuneration
                 const getRemuneration = await remuneration_batch.findAll({
-                    where: {
-                        job_provider_id: data.job_provider_id,
-                        is_status: data.status
-                    },
+                    where: whereClouse,
                     order: [['createdAt', 'desc']]
                 })
 
@@ -893,7 +899,8 @@ class remunerationHelper {
                     let objData = {
                         batch_remuneration_id: getRemuneration[a]?.dataValues.id,
                         job_provider_name: jobProvider?.name,
-                        date: `${moment(getRemuneration[a]?.dataValues.createdAt).format('DD MMM YYYY')} || ${moment(getRemuneration[a]?.dataValues.createdAt).format('HH:SS')}`
+                        date: `${moment(getRemuneration[a]?.dataValues.createdAt).format('DD MMM YYYY')} || ${moment(getRemuneration[a]?.dataValues.createdAt).format('HH:SS')}`,
+                        status: getRemuneration[a]?.is_status
                     }
                     if (data.status === "reject") {
 
@@ -923,21 +930,39 @@ class remunerationHelper {
         return new Promise(async (resolve, reject) => {
             try {
 
+
+
+                const monthNumber = moment(new Date()).format('MM')
+                const yearNumber = moment(new Date()).format('YYYY');
                 const checkData = await remuneration_batch.findOne({
                     where: {
-                        id: data.batch_remuneration_id,
                         job_provider_id: data.job_provider_id,
+                        is_status: 'approved',
+                        [Op.and]: [
+                            Sequelize.where(Sequelize.fn('YEAR', Sequelize.col('createdAt')), yearNumber),
+                            Sequelize.where(Sequelize.fn('MONTH', Sequelize.col('createdAt')), monthNumber)
+                        ]
                     }
                 })
 
-                if (!checkData) {
-                    return resolve({ error: true, result: { message: 'id tidak valid' } })
+                if (checkData) return resolve({ error: true, result: { message: 'Sudah Ada Pengajuan pada bulan ini' } })
+
+                // check status
+                const checkStatus = await remuneration_batch.findByPk(data.batch_remuneration_id)
+
+                if (!checkStatus) return resolve({ error: true, result: { message: "id tidak valid" } })
+
+                let isStatus = "pending"
+                if (checkStatus?.is_status === "revised") {
+                    // jika status revised maka auto approved
+                    isStatus = "approved"
                 }
 
+                console.log(checkStatus?.is_status)
+                console.log(isStatus)
                 // update status 
-
-                const updateStatus = await checkData.update({
-                    is_status: 'pending'
+                const updateStatus = await checkStatus.update({
+                    is_status: isStatus
                 })
 
                 if (!updateStatus) {
