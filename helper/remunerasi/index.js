@@ -929,37 +929,40 @@ class remunerationHelper {
     static requestApprovalRemuneration(data) {
         return new Promise(async (resolve, reject) => {
             try {
-
-
-
-                const monthNumber = moment(new Date()).format('MM')
-                const yearNumber = moment(new Date()).format('YYYY');
-                const checkData = await remuneration_batch.findOne({
-                    where: {
-                        job_provider_id: data.job_provider_id,
-                        is_status: 'approved',
-                        [Op.and]: [
-                            Sequelize.where(Sequelize.fn('YEAR', Sequelize.col('createdAt')), yearNumber),
-                            Sequelize.where(Sequelize.fn('MONTH', Sequelize.col('createdAt')), monthNumber)
-                        ]
-                    }
-                })
-
-                if (checkData) return resolve({ error: true, result: { message: 'Sudah Ada Pengajuan pada bulan ini' } })
-
                 // check status
                 const checkStatus = await remuneration_batch.findByPk(data.batch_remuneration_id)
 
                 if (!checkStatus) return resolve({ error: true, result: { message: "id tidak valid" } })
 
+
+                const monthNumber = moment(new Date()).format('MM')
+                const yearNumber = moment(new Date()).format('YYYY');
+
                 let isStatus = "pending"
                 if (checkStatus?.is_status === "revised") {
                     // jika status revised maka auto approved
                     isStatus = "approved"
+
+                    // validate jika bulan berdeda
+                    if (moment(checkStatus.createdAt).format('MM') !== monthNumber) return resolve({ error: true, result: { message: 'maaf bulan saat ini berbeda dengan bulan pengajuan' } })
+
+                } else {
+                    const checkData = await remuneration_batch.findOne({
+                        where: {
+                            job_provider_id: data.job_provider_id,
+                            is_status: 'approved',
+                            [Op.and]: [
+                                Sequelize.where(Sequelize.fn('YEAR', Sequelize.col('createdAt')), yearNumber),
+                                Sequelize.where(Sequelize.fn('MONTH', Sequelize.col('createdAt')), monthNumber)
+                            ]
+                        }
+                    })
+
+                    if (checkData) return resolve({ error: true, result: { message: 'Sudah Ada Pengajuan pada bulan ini' } })
                 }
 
-                console.log(checkStatus?.is_status)
-                console.log(isStatus)
+
+
                 // update status 
                 const updateStatus = await checkStatus.update({
                     is_status: isStatus
@@ -1008,6 +1011,7 @@ class remunerationHelper {
                 resolve({ error: null, result: { message: 'success' } })
 
             } catch (error) {
+                console.log(error)
                 reject(error)
             }
         })
