@@ -103,6 +103,10 @@ class contactHelper {
                                     if (filteredData[c].status == "sent") {
                                         objFiles.next_status = "employee signed"
                                     }
+                                    if (filteredData[c].status == "employee signed") {
+                                        objFiles.next_status = "full signed"
+                                    }
+
                                     objTracking.files.push(objFiles);
 
 
