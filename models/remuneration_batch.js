@@ -20,6 +20,7 @@ module.exports = (sequelize, DataTypes) => {
     is_status: DataTypes.STRING,
     files: DataTypes.STRING,
     note: DataTypes.STRING,
+    is_revised: DataTypes.STRING(15),
   }, {
     sequelize,
     modelName: 'remuneration_batch',

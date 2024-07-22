@@ -26,6 +26,9 @@ module.exports = {
       note: {
         type: Sequelize.STRING
       },
+      is_revised: {
+        type: Sequelize.STRING(15)
+      },
       createdAt: {
         allowNull: false,
         type: Sequelize.DATE
