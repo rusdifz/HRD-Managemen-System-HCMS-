@@ -941,7 +941,8 @@ class remunerationHelper {
                 let isStatus = "pending"
                 if (checkStatus?.is_status === "revised") {
                     // jika status revised maka auto approved
-                    isStatus = "approved"
+                    // isStatus = "approved"
+                    isStatus = "pending"
 
                     // validate jika bulan berdeda
                     if (moment(checkStatus.createdAt).format('MM') !== monthNumber) return resolve({ error: true, result: { message: 'maaf bulan saat ini berbeda dengan bulan pengajuan' } })
