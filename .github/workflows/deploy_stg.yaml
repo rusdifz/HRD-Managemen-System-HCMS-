@@ -34,7 +34,7 @@ jobs:
         id: set_dev_version
         run: |
           echo "Fetching existing versions..."
-          LAST_DEV_VERSION=$(curl -u ${{ secrets.DOCKER_USERNAME }}:${{ secrets.DOCKER_PASSWORD }} https://docker.scalastaging.online/v2/hcms-be/tags/list | jq -r '.tags[]' | grep '^stg-v' | sort -rV | head -n 1)
+          LAST_DEV_VERSION=$(curl -u ${{ secrets.DOCKER_USERNAME }}:${{ secrets.DOCKER_PASSWORD }} https://docker.scalastaging.online/v2/hcms-be-staging/tags/list | jq -r '.tags[]' | grep '^stg-v' | sort -rV | head -n 1)
           echo "Last Dev Version: $LAST_DEV_VERSION"
           
           if [ -z "$LAST_DEV_VERSION" ]; then
@@ -52,18 +52,18 @@ jobs:
         run: echo "Development Version is ${{ env.dev_version }}"
         
       - name: Build Docker image
-        run: docker build -t docker.scalastaging.online/hcms-be:${{ env.dev_version }} .
+        run: docker build -t docker.scalastaging.online/hcms-be-staging:${{ env.dev_version }} .
 
       - name: Log in to Docker Registry
         run: echo ${{ secrets.DOCKER_PASSWORD }} | docker login docker.scalastaging.online -u ${{ secrets.DOCKER_USERNAME }} --password-stdin
 
       - name: Push Docker image to registry
-        run: docker push docker.scalastaging.online/hcms-be:${{ env.dev_version }}
+        run: docker push docker.scalastaging.online/hcms-be-staging:${{ env.dev_version }}
 
       - name: Cleanup old Docker images
         run: |
           echo "Fetching and sorting Docker image tags..."
-          TAGS=$(curl -u ${{ secrets.DOCKER_USERNAME }}:${{ secrets.DOCKER_PASSWORD }} https://docker.scalastaging.online/v2/hcms-be/tags/list | jq -r '.tags[]' | sort -rV)
+          TAGS=$(curl -u ${{ secrets.DOCKER_USERNAME }}:${{ secrets.DOCKER_PASSWORD }} https://docker.scalastaging.online/v2/hcms-be-staging/tags/list | jq -r '.tags[]' | sort -rV)
           
           echo "Keeping top 5 tags..."
           KEEP_TAGS=$(echo "$TAGS" | head -n 5)
@@ -82,7 +82,7 @@ jobs:
             for TAG in $DELETE_TAGS; do
               echo "Removing tag: $TAG"
               # Delete the tag (adjust the API endpoint and method as necessary)
-              curl -u ${{ secrets.DOCKER_USERNAME }}:${{ secrets.DOCKER_PASSWORD }} -X DELETE https://docker.scalastaging.online/v2/hcms-be/manifests/$TAG
+              curl -u ${{ secrets.DOCKER_USERNAME }}:${{ secrets.DOCKER_PASSWORD }} -X DELETE https://docker.scalastaging.online/v2/hcms-be-staging/manifests/$TAG
             done
           fi
         env:
@@ -108,15 +108,15 @@ jobs:
             # Run the new container
              docker run -d -it -p 3007:3000 \
              -v /root/asset-hcms-staging/public:/usr/src/app/public \
-             --name api-hcms-staging docker.scalastaging.online/hcms-be:${{ needs.build-and-push.outputs.dev_version }}
+             --name api-hcms-staging docker.scalastaging.online/hcms-be-staging:${{ needs.build-and-push.outputs.dev_version }}
             # Cleanup old Docker images locally
-            TAGS=$(docker images --filter=reference='docker.scalastaging.online/hcms-be:*' --format "{{.Tag}}" | sort -rV)
+            TAGS=$(docker images --filter=reference='docker.scalastaging.online/hcms-be-staging:*' --format "{{.Tag}}" | sort -rV)
             KEEP_TAGS=$(echo "$TAGS" | head -n 5)
             DELETE_TAGS=$(echo "$TAGS" | grep -vxFf <(echo "$KEEP_TAGS"))
             
             for TAG in $DELETE_TAGS; do
-              echo "Removing local image: docker.scalastaging.online/hcms-be:$TAG"
-              docker rmi -f docker.scalastaging.online/hcms-be:$TAG || true
+              echo "Removing local image: docker.scalastaging.online/hcms-be-staging:$TAG"
+              docker rmi -f docker.scalastaging.online/hcms-be-staging:$TAG || true
             done 
   send-notification:
     name: Send Notification to Discord
@@ -126,7 +126,7 @@ jobs:
       - name: Debug Notification Variables
         id: debug_variables
         run: |
-          NOTIF_DEV=$(curl -u ${{ secrets.DOCKER_USERNAME }}:${{ secrets.DOCKER_PASSWORD }} https://docker.scalastaging.online/v2/hcms-be/tags/list | jq -r '.tags[]' | grep '^stg-v' | sort -rV | head -n 1)
+          NOTIF_DEV=$(curl -u ${{ secrets.DOCKER_USERNAME }}:${{ secrets.DOCKER_PASSWORD }} https://docker.scalastaging.online/v2/hcms-be-staging/tags/list | jq -r '.tags[]' | grep '^stg-v' | sort -rV | head -n 1)
           echo "notif_dev=$NOTIF_DEV"
           echo "notif_dev=$NOTIF_DEV" >> $GITHUB_ENV
           echo "::set-output name=notif_dev::$NOTIF_DEV"
