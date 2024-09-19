@@ -2059,11 +2059,15 @@ class selectionHelper {
                 };
                 // Melakukan pencarian untuk setiap email
                 const promises = emailsToCheck.map((email) => {
-                    return users.findOne({ where: { email } });
+                    if (email) {
+                        return users.findOne({ where: { email } });
+                    }
                 });
                 // Melakukan pencarian untuk setiap email
                 const promisesNik = nikToCheck.map((nik) => {
-                    return job_seeker.findOne({ where: { identity_number: nik } });
+                    if (nik) {
+                        return job_seeker.findOne({ where: { identity_number: nik } });
+                    }
                 });
 
                 // Menunggu semua pencarian selesai
@@ -2154,6 +2158,7 @@ class selectionHelper {
                             work_position: null,
                             salary_exspectation: dataRow[a]?.THP ? dataRow[a]?.THP : null,
                         }
+
                         // save to table job_seeker
                         const saveJobSeeker = await job_seeker.create(payloadToJObseeker)
                         if (!saveJobSeeker) {
