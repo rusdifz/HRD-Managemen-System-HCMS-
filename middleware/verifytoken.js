@@ -20,7 +20,7 @@ const VerifyTokenGuest = (req, res, next) => {
 }
 
 const VerifyToken = (requiredRole) => (req, res, next) => {
-    console.log(requiredRole);
+
     // ambil request header
     const headRequest = req.headers.authorization;
 

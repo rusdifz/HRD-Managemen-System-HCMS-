@@ -10,6 +10,7 @@ const notificationController = require('../../controller/notification')
 const helpcenterController = require('../../controller/help_center')
 const dashboardController = require('../../controller/dasboard')
 const employeeController = require('../../controller/employee')
+const payslipController = require('../../controller/payslip')
 
 
 // apply job
@@ -66,5 +67,9 @@ router.get('/file_attachment_download/:type_attachment', isJobSeeker, employeeCo
 // biodata
 router.get('/biodata', isJobSeeker, employeeController.getEmployeeBiodata)
 router.put('/biodata', isJobSeeker, employeeController.updateEmployeeBiodata)
+
+
+// payslip
+router.get('/payslip', isJobSeeker, payslipController.payslipFromSeeker)
 
 module.exports = router;

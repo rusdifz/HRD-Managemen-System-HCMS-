@@ -79,6 +79,7 @@ app.use(
         { name: 'file_contract', maxCount: 1, maxSize: 5 * 1024 * 1024 },
     ])
 );
+app.use('/public/payslip/', express.static(path.join(__dirname, '/public/payslip/')))
 app.use('/public/upload/', express.static(path.join(__dirname, '/public/upload/')))
 app.use('/public/zip/', express.static(path.join(__dirname, '/public/zip/')))
 app.use('/public/simulation_remuneration/', express.static(path.join(__dirname, '/public/simulation_remuneration/')))
