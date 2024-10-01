@@ -1,6 +1,7 @@
 const router = require("express").Router();
 const testRoutes = require('../routes/test')
-const cronJobRoutes = require('../routes/crobjob')
+const cronJobRoutes = require('../routes/crobjob_payslip')
+const cronJobPayslipRoutes = require('../routes/crobjob')
 const authRoutes = require('../routes/auth')
 const jobProviderRoutes = require('../routes/job_provider')
 const jobSeekerRoutes = require('../routes/job_seeker')
@@ -9,6 +10,7 @@ const devRoutes = require('../routes/developer')
 
 router.use('/test', testRoutes)
 router.use('/cronjob', cronJobRoutes)
+router.use('/cronjobpayslip', cronJobPayslipRoutes)
 router.use('/auth', authRoutes)
 router.use('/jobprovider', jobProviderRoutes)
 router.use('/jobseeker', jobSeekerRoutes)

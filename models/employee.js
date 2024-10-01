@@ -14,6 +14,8 @@ module.exports = (sequelize, DataTypes) => {
       employee.belongsTo(models.master_job_levels, { foreignKey: 'job_level_id', as: 'job_level' })
       employee.belongsTo(models.master_job_specialists, { foreignKey: 'job_specialist_id', as: 'job_specialist' })
       employee.hasMany(models.remuneration_detail, { foreignKey: 'employee_id' })
+      employee.hasMany(models.m_d_merge_all_ta, { foreignKey: 'employee_id' })
+      employee.hasMany(models.payslip_history, { foreignKey: 'employee_id' })
     }
   }
   employee.init({

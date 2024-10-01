@@ -1,7 +1,10 @@
 require('dotenv').config()
 const nodemailer = require('nodemailer')
 const configEnv = process.env
+const fs = require('fs');
+const path = require('path');
 class sendEmailHelper {
+
     static emailSend(data) {
         return new Promise(async (resolve, reject) => {
             try {
@@ -84,6 +87,161 @@ class sendEmailHelper {
                     to: data.email, // receiver email
                     subject: 'Selamat Datang di Situs Kami ', // Subject line
                     html: HTML_TEMPLATE(data),
+                }
+
+                const send = await transporter.sendMail(mailDetails);
+                if (send) {
+                    resolve({ error: null, message: 'success' })
+                }
+
+            } catch (error) {
+                reject(error)
+            }
+        })
+    }
+    static emailPayslipSend(data) {
+        return new Promise(async (resolve, reject) => {
+            try {
+
+                // const imgAssets = '../../public/assets/WhatsApp Image 2024-09-24 at 15.53.49.jpeg'
+                const imgAssets = path.join(__dirname, `../../public/assets/WhatsApp Image 2024-09-24 at 15.53.49.jpeg`)
+                const imageBase64 = fs.readFileSync(imgAssets).toString('base64');
+                const HTML_TEMPLATE = (datas) => {
+                    return `
+                 <!DOCTYPE html>
+                <html lang="en">
+                <head>
+                    <meta charset="UTF-8">
+                    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+                    <title>Email Template</title>
+                    <style>
+                        body {
+                            font-family: Arial, sans-serif;
+                            margin: 0;
+                            padding: 0;
+                            background-color: #f4f4f4;
+                        }
+                        .email-container {
+                            max-width: 600px;
+                            margin: 0 auto;
+                            background-color: #ffffff;
+                            border: 1px solid #e0e0e0;
+                            padding: 20px;
+                            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+                        }
+                        .header {
+                            background-color: #dbeafe;
+                            padding: 20px;
+                            text-align: center;
+                        }
+                        .header h1 {
+                            margin: 0;
+                            font-size: 24px;
+                            color: #000;
+                        }
+                        .message {
+                            padding: 20px;
+                            background-color: #f1f5f9;
+                            border-radius: 8px;
+                            margin-top: 20px;
+                        }
+                        .message p {
+                            font-size: 16px;
+                            line-height: 1.6;
+                            margin: 0;
+                        }
+                        .cta-button {
+                            display: inline-block;
+                            margin-top: 20px;
+                            padding: 10px 20px;
+                            background-color: #f97316;
+                            color: #ffffff;
+                            text-align: center;
+                            text-decoration: none;
+                            border-radius: 4px;
+                            font-size: 16px;
+                        }
+                        .footer {
+                            margin-top: 20px;
+                            text-align: center;
+                            font-size: 12px;
+                            color: #6b7280;
+                        }
+                        .footer a {
+                            color: #1d4ed8;
+                            text-decoration: none;
+                        }
+                        .illustration {
+                            text-align: center;
+                            margin-top: 20px;
+                        }
+                        .illustration img {
+                            max-width: 100%;
+                            height: auto;
+                        }
+                    </style>
+                </head>
+                <body>
+                    <div class="email-container">
+                        <!-- Header -->
+                        <div class="header">
+                            <h1>Admin Scala telah mengirimimu pesan:</h1>
+                        </div>
+
+                        <!-- Message Section -->
+                        <div class="message">
+                            <p><strong>"Semangat Pagi!</strong></p>
+                            <p>Kami sampaikan bahwa pembayaran gaji bulan ini sudah diproses.<br>
+                                Payslip (slip gaji) anda kini sudah tersedia di website dan dapat diunduh untuk keperluan anda.</p>
+                            <p>Demikian hal ini kami sampaikan. Terima kasih."</p>
+                        </div>
+
+                        <!-- Illustration -->
+                        <div class="illustration">
+                         <img src="cid:illustrationImage" alt="Illustration">
+                        </div>
+
+                        <!-- Call to Action Button -->
+                        <div class="cta-button-wrapper" style="text-align: center;">
+                            <a href="${datas?.urlFile}" class="cta-button">Lihat Slip Gaji</a>
+                        </div>
+
+                        <!-- Footer -->
+                        <div class="footer">
+                            <p>This Message is automated | <a href="#">Unsubscribe</a></p>
+                            <p>&copy; COPYRIGHT SCALA 2024</p>
+                        </div>
+                    </div>
+                </body>
+                </html>
+
+
+                      `;
+
+                }
+
+                const transporter = nodemailer.createTransport({
+                    service: "gmail",
+                    host: "smtp.gmail.com",
+                    port: 465,
+                    secure: true,
+                    auth: {
+                        user: configEnv.email,
+                        pass: configEnv.password,
+                    },
+                })
+
+                const mailDetails = {
+                    from: `HCMS Scala <${configEnv.email}>`, // sender address
+                    to: data.email, // receiver email
+                    subject: 'Admin Scala Mengirim Pesan ', // Subject line
+                    html: HTML_TEMPLATE(data),
+                    attachments: [{
+                        filename: 'WhatsApp Image 2024-09-24 at 15.53.49.jpeg',
+                        content: imageBase64,
+                        encoding: 'base64',
+                        cid: 'illustrationImage' // same as in the html img src
+                    }]
                 }
 
                 const send = await transporter.sendMail(mailDetails);
