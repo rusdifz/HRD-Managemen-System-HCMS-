@@ -12,6 +12,7 @@ module.exports = (sequelize, DataTypes) => {
     static associate(models) {
       job_provide.hasMany(models.job_post, { foreignKey: 'job_provider_id' })
       job_provide.hasMany(models.document_tracking, { foreignKey: 'job_provider_id' })
+      job_provide.hasMany(models.m_d_merge_all_ta, { foreignKey: 'product_digital_id' })
       // define association here
     }
   }

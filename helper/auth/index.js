@@ -67,7 +67,6 @@ class authHelper {
                 }
                 resolve({ error: null, result: '' })
             } catch (error) {
-                console.log(error);
                 reject(error)
             }
         })
@@ -76,6 +75,13 @@ class authHelper {
     static saveRegis(data) {
         return new Promise(async (resolve, reject) => {
             try {
+                // curriculum_vitae: data.files.curriculum_vitae ? configEnv.base_url + data.files.curriculum_vitae?.[0].path : null,
+                // photo: data.files.photo ? configEnv.base_url + data.files.photo?.[0].path : null,
+
+                // required cv
+                if (data.files.curriculum_vitae.length < 1) return resolve({ error: true, result: { message: 'curriculum vitae is required' } })
+                // required photo
+                if (data.files.photo.length < 1) return resolve({ error: true, result: { message: 'photo is required' } })
 
                 const payloadSend = {
                     name: data.body.fullname,
@@ -578,7 +584,7 @@ class authHelper {
                     })
                 }
             } catch (error) {
-                console.log(error);
+                console.log(error, 'cc');
                 reject(error)
             }
         })
