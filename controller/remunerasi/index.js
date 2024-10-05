@@ -207,6 +207,7 @@ module.exports = {
         try {
             const { batch_remuneration_id } = req.params
             const { providerId, userAccess } = req.decoded
+
             const { error, result } = await remunerationHelper.sumulationRemuneration({ batch_remuneration_id: batch_remuneration_id, job_provider_id: providerId, Access_user: userAccess })
             if (error) return res.status(400).json(result)
             res.status(200).json(result)
