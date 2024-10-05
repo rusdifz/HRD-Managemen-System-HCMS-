@@ -1141,6 +1141,8 @@ class remunerationHelper {
     static sumulationRemuneration(data) {
         return new Promise(async (resolve, reject) => {
             try {
+
+
                 // get detail remuneraion 
                 const getDetailRemuneration = await remuneration_detail.findAll({
                     where: {
@@ -1632,7 +1634,7 @@ class remunerationHelper {
                     let net_salary_contact
                     let total_tani_contact
                     let totals_tani_mount = 0
-                    if (data.Access_user.remuneration === "normal") {
+                    if (data?.Access_user?.remuneration === "normal") {
                         console.log('normal');
                         // khusus bulanan
                         net_salary = Number(thp) + Number(kompensasi) + Number(bonus) + Number(lembur) + Number(thr) + Number(rapel) + Number(lainlain) - (Number(kriling) + Number(potongan_absen) + Number(deduction_lainlain)) - Number(tot_potongan_gaji)
@@ -1700,7 +1702,7 @@ class remunerationHelper {
                 if (getBatch.files) {
                     fs.unlink(getBatch.files?.split(configEnv.base_url)[1], (err) => {
                         if (err) {
-                            console.error('Error saat menghapus file:', err);
+                            console.log('Error saat menghapus file:', err);
                         }
                         console.log('hapus file success dan update success');
                     });
