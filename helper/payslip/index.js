@@ -649,7 +649,11 @@ class payslipQueries {
                         message: 'success',
                         data: {
                             paginate: paginate,
+                            limit: perPage,
                             is_page: page,
+                            year: data?.queries?.year || 'all',
+                            month: data?.queries?.month || 'all',
+                            employee_id: data?.queries?.employee_id || 'all',
                             payslip_list: arrData?.length > 0 ? arrData : null
                         }
                     }
