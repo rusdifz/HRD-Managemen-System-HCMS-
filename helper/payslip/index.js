@@ -8,7 +8,8 @@ const moment = require('moment')
 const fs = require('fs');
 const path = require('path');
 const { nanoid } = require('nanoid');
-const sendEmailHelper = require('../../helper/sendemail')
+const sendEmailHelper = require('../../helper/sendemail');
+const job_seeker = require("../../models/job_seeker");
 class payslipQueries {
 
     static blastPayslip(data) {
@@ -529,7 +530,24 @@ class payslipQueries {
                 let page = Number(data?.queries?.paginate);
                 let perPage = Number(data?.queries?.limit);
 
-                const whereClause = {}
+                const getEmployeeData = await models['employee'].findOne({
+                    where: {
+                        job_seeker_id: data?.decoded?.userId,
+                        is_active: 'active'
+                    },
+                    include: [
+                        {
+                            model: models['job_provider'], as: 'job_provider_data'
+                        }
+                    ],
+                })
+
+                if (!getEmployeeData) return resolve({ error: true, result: { message: 'employee belum terdaftar' } })
+
+                const whereClause = {
+                    employee_id: getEmployeeData?.id
+                }
+
                 if (data?.queries?.year) {
                     whereClause.year = data?.queries?.year
                 }
@@ -543,10 +561,22 @@ class payslipQueries {
                     limit: perPage,
                     offset: (page - 1) * perPage,
                     order: [['year', 'desc']],
-                    attributes: ['month', 'file']
+                    attributes: ['id', 'month', 'file']
                 })
 
                 if (!getData) return resolve({ error: true, result: { message: 'error get list' } })
+
+                let arrData = []
+
+                getData.forEach(valPayslip => {
+                    arrData.push({
+                        id: valPayslip?.id,
+                        provider_name: getEmployeeData?.job_provider_data?.name || null,
+                        create_at: moment(valPayslip?.createdAt).format('DD MMMM YYYY || HH:mm'),
+                        file: valPayslip?.file,
+                    })
+                });
+
 
 
                 const countRows = await models['payslip_history'].count({
@@ -562,13 +592,14 @@ class payslipQueries {
                 }
 
 
+
                 return resolve({
                     error: null, result: {
                         message: 'success',
                         data: {
                             paginate: paginate,
                             is_page: page,
-                            payslip_list: getData
+                            payslip_list: arrData?.length > 0 ? arrData : null
                         }
                     }
                 })
