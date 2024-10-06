@@ -1175,6 +1175,56 @@ class employeeHelper {
         })
     }
 
+    static masterEmployee(data) {
+        return new Promise(async (resolve, reject) => {
+            try {
+
+
+                const whereClause = {
+                    job_provider_id: data.decoded?.providerId,
+                    is_active: 'active'
+                }
+
+
+                const getEmployee = await employee.findAll({
+                    where: whereClause,
+                    include: [
+                        {
+                            model: users, as: 'employee_data',
+                            attributes: ['name'],
+                            order: [['createdAt', 'desc']],
+                        },
+                    ],
+                    attributes: ['id', 'employee_type', 'salary', 'start_date', 'end_date', 'selection_type'],
+
+                })
+                if (!getEmployee) {
+                    return resolve({ error: true, result: { message: 'data tidak ditemukan' } })
+                }
+
+
+
+                let dataAll = []
+
+                for (let i = 0; i < getEmployee.length; i++) {
+
+                    const objEmployee = {
+                        employee_id: getEmployee[i]?.dataValues?.id || null,
+                        employee_name: getEmployee[i]?.dataValues?.employee_data?.name || null,
+                    }
+
+
+
+                    dataAll.push(objEmployee)
+                }
+
+                return resolve({ error: null, result: { message: 'success', data: dataAll } })
+            } catch (error) {
+                reject(error)
+            }
+        })
+    }
+
 }
 
 module.exports = employeeHelper

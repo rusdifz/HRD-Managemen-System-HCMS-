@@ -578,6 +578,88 @@ class payslipQueries {
         })
     }
 
+    static payslipFromJobProvider(data) {
+        return new Promise(async (resolve, reject) => {
+            try {
+
+
+                let page = Number(data?.queries?.paginate);
+                let perPage = Number(data?.queries?.limit);
+
+                const whereClause = {
+                    job_provider_id: data.decoded?.providerId
+                }
+                if (data?.queries?.year) {
+                    whereClause.year = data?.queries?.year
+                }
+
+                if (data?.queries?.month) {
+                    whereClause.month = data?.queries?.month
+                }
+                if (data?.queries?.employee_id) {
+                    whereClause.employee_id = data?.queries?.employee_id
+                }
+
+                const getData = await models['payslip_history'].findAll({
+                    where: whereClause,
+                    include: [
+                        {
+                            model: models['employee'], as: "data_employee",
+                            include: [
+                                {
+                                    model: models['users'], as: 'employee_data',
+                                    attributes: ['name', 'photo']
+                                }
+                            ]
+                        }
+                    ],
+                    limit: perPage,
+                    offset: (page - 1) * perPage,
+                    order: [['year', 'desc']],
+                    attributes: ['month', 'file']
+                })
+
+                if (!getData) return resolve({ error: true, result: { message: 'error get list' } })
+
+                let arrData = []
+                getData.forEach(valPaySlip => {
+                    arrData.push({
+                        photo: valPaySlip?.data_employee?.employee_data?.photo,
+                        name: valPaySlip?.data_employee?.employee_data?.name,
+                        created_at: moment(valPaySlip?.created_at).format('DD MMMM YYYY || HH:mm'),
+                        file: valPaySlip?.file
+                    })
+                });
+
+                const countRows = await models['payslip_history'].count({
+                    where: whereClause,
+                })
+
+                const count = countRows / 5
+                let paginate = []
+                for (let i = 0; i < count; i++) {
+                    const element = i + 1;
+                    paginate.push(element)
+
+                }
+
+
+                return resolve({
+                    error: null, result: {
+                        message: 'success',
+                        data: {
+                            paginate: paginate,
+                            is_page: page,
+                            payslip_list: arrData?.length > 0 ? arrData : null
+                        }
+                    }
+                })
+            } catch (error) {
+                reject(error)
+            }
+        })
+    }
+
 }
 
 module.exports = payslipQueries

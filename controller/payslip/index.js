@@ -25,5 +25,17 @@ module.exports = {
         }
     },
 
+    async payslipFromJobProvider(req, res) {
+        try {
+
+            const { error, result } = await payslipQueries.payslipFromJobProvider({ queries: req?.query, decoded: req?.decoded })
+            if (error) return res.status(400).json(result)
+            res.status(200).json(result)
+
+        } catch (error) {
+            res.status(400).json({ message: error?.message })
+        }
+    },
+
 
 }
