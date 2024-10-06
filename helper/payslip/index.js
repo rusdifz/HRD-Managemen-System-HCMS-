@@ -561,7 +561,7 @@ class payslipQueries {
                     limit: perPage,
                     offset: (page - 1) * perPage,
                     order: [['year', 'desc']],
-                    attributes: ['id', 'month', 'file']
+                    attributes: ['id', 'month', 'file', 'createdAt']
                 })
 
                 if (!getData) return resolve({ error: true, result: { message: 'error get list' } })
@@ -575,6 +575,7 @@ class payslipQueries {
                         create_at: moment(valPayslip?.createdAt).format('DD MMMM YYYY || HH:mm'),
                         file: valPayslip?.file,
                     })
+
                 });
 
 
