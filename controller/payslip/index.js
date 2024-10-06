@@ -16,7 +16,7 @@ module.exports = {
     async payslipFromSeeker(req, res) {
         try {
 
-            const { error, result } = await payslipQueries.payslipFromSeeker({ queries: req?.query })
+            const { error, result } = await payslipQueries.payslipFromSeeker({ queries: req?.query, decoded: req?.decoded })
             if (error) return res.status(400).json(result)
             res.status(200).json(result)
 
