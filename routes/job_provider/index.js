@@ -10,6 +10,8 @@ const authController = require('../../controller/auth')
 const notificationController = require('../../controller/notification')
 const helpcenterController = require('../../controller/help_center')
 const dashboardController = require('../../controller/dasboard')
+const payslipController = require('../../controller/payslip')
+const masterController = require('../../controller/master')
 
 
 
@@ -104,6 +106,7 @@ router.get('/inbox/listemployee', isJobProvider, inboxController.listEmployee)
 router.get('/inbox/download_file/:detail_message_id', isJobProvider, inboxController.downloadFileInbox)
 
 
+
 // non selection
 router.get('/nonselection/template_download', isJobProvider, selectionController.templateNonSelection)
 router.post('/nonselection/template_upload', isJobProvider, selectionController.uploadFileNonSelection)
@@ -131,6 +134,12 @@ router.get('/help_center', isJobProvider, helpcenterController.getHelpCenter)
 // dashboard
 router.get('/dashboard', isJobProvider, dashboardController.getDashboardProvider)
 
+// payslip
+router.get('/payslip', isJobProvider, payslipController.payslipFromJobProvider)
+
+
+// master
+router.get('/master/employee', isJobProvider, masterController.masterEmployee)
 
 
 
