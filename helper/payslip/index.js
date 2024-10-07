@@ -426,7 +426,7 @@ class payslipQueries {
                         arrDataSave.push({
                             id: nanoid(),
                             year: moment(new Date()).format('YYYY'),
-                            month: moment(new Date()).format('MMMM'),
+                            month: data?.body?.month,
                             job_provider_id: arrData[a].data_product_digital.id,
                             employee_id: arrData[a].data_employee?.id,
                             file: `${configEnv.base_url}public/payslip/payslip-${moment(new Date()).format('YYYYMMDD')}-${arrData[a].data_employee?.employee_data?.name.replace(/\s/g, '').toLowerCase()}.pdf`

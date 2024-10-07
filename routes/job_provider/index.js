@@ -135,7 +135,7 @@ router.get('/help_center', isJobProvider, helpcenterController.getHelpCenter)
 router.get('/dashboard', isJobProvider, dashboardController.getDashboardProvider)
 
 // payslip
-router.get('/payslip', isJobProvider, payslipController.payslipFromJobProvider)
+router.post('/payslip', isJobProvider, payslipController.payslipFromJobProvider)
 
 
 // master
