@@ -31,6 +31,8 @@ class payslipQueries {
                     if (!checkValidProductDigital) return resolve({ error: true, result: { message: "product_digital_id invalid" } })
 
                 }
+
+
                 let arrData = [];
                 let page = 1;
                 let perPage = 100;
@@ -104,7 +106,6 @@ class payslipQueries {
                         arrData = [...arrData, ...getData];
                     }
                 }
-
 
 
                 if (arrData && arrData.length > 0) {
@@ -451,10 +452,10 @@ class payslipQueries {
 
                     }
 
+                    console.log(arrDataSave, 'xxx')
                     if (arrDataSave.length > 0) {
                         let arrSortNoDuplicate = []
                         for (let b = 0; b < arrDataSave.length; b++) {
-
                             const checkData = await models['payslip_history'].findOne({
                                 where: {
                                     year: arrDataSave[b]?.year,
@@ -489,6 +490,7 @@ class payslipQueries {
                             })
 
                             if (checkData) {
+                                console.log(checkData, 'update')
                                 if (checkData?.file) {
                                     fs.unlink(checkData?.file?.split(configEnv.base_url)[1], (err) => {
                                         if (err) {
@@ -516,7 +518,7 @@ class payslipQueries {
                         }
 
                         if (arrSortNoDuplicate?.length > 0) {
-
+                            console.log(arrSortNoDuplicate, 'arrSortNoDuplicate')
                             await models['payslip_history'].bulkCreate(arrSortNoDuplicate, {
                                 validate: true,
                                 individualHooks: true
@@ -524,6 +526,8 @@ class payslipQueries {
                         }
 
                     }
+                } else {
+                    return resolve({ error: true, result: { message: 'master data merge ta kosong' } })
                 }
 
                 return resolve({ error: null, result: { message: 'success' } })
