@@ -3,7 +3,7 @@ module.exports = {
 
     async blastPayslip(req, res) {
         try {
-            const { error, result } = await payslipQueries.blastPayslip({ queries: req?.query, screetKey: req?.headers.screet_key })
+            const { error, result } = await payslipQueries.blastPayslip({ queries: req?.query, screetKey: req?.headers.screet_key, body: req?.body })
             if (error) return res.status(400).json(result)
             res.status(200).json(result)
 
