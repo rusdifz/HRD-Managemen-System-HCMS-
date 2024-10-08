@@ -16,10 +16,21 @@ class payslipQueries {
         return new Promise(async (resolve, reject) => {
             try {
 
-                if (!data.screetKey) return resolve({ error: true, result: { message: "screetkey is required" } })
+                if (!data.screet_key) return resolve({ error: true, result: { message: "screet_key is required" } })
 
-                if (data?.screetKey !== sha256(configEnv.screetKey)) resolve({ error: true, result: { message: "screetkey tidak valid" } })
+                if (data?.screet_key !== sha256(configEnv.screet_key)) resolve({ error: true, result: { message: "screet_key tidak valid" } })
 
+
+                if (data?.queries?.product_digital_id) {
+                    const checkValidProductDigital = await models['job_provider'].findOne({
+                        where: {
+                            id: data?.queries?.product_digital_id
+                        }
+                    })
+
+                    if (!checkValidProductDigital) return resolve({ error: true, result: { message: "product_digital_id invalid" } })
+
+                }
                 let arrData = [];
                 let page = 1;
                 let perPage = 100;
