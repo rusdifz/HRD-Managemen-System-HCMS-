@@ -36,6 +36,7 @@ module.exports = (sequelize, DataTypes) => {
     scope: DataTypes.STRING,
     work_position: DataTypes.STRING,
     salary_exspectation: DataTypes.STRING,
+    bootcamp: DataTypes.STRING,
   }, {
     sequelize,
     modelName: 'job_seeker',

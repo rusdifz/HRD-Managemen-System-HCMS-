@@ -74,6 +74,9 @@ module.exports = {
       salary_exspectation: {
         type: Sequelize.STRING
       },
+      bootcamp: {
+        type: Sequelize.STRING
+      },
       createdAt: {
         allowNull: false,
         type: Sequelize.DATE

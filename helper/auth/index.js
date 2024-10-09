@@ -79,9 +79,9 @@ class authHelper {
                 // photo: data.files.photo ? configEnv.base_url + data.files.photo?.[0].path : null,
 
                 // required cv
-                if (data.files.curriculum_vitae.length < 1) return resolve({ error: true, result: { message: 'curriculum vitae is required' } })
+                if (data?.files?.curriculum_vitae.length < 1) return resolve({ error: true, result: { message: 'curriculum vitae is required' } })
                 // required photo
-                if (data.files.photo.length < 1) return resolve({ error: true, result: { message: 'photo is required' } })
+                if (data?.files?.photo.length < 1) return resolve({ error: true, result: { message: 'photo is required' } })
 
                 const payloadSend = {
                     name: data.body.fullname,
@@ -123,7 +123,9 @@ class authHelper {
                     scope: data.body.scope,
                     work_position: data.body.work_position,
                     salary_exspectation: data.body.salary_exspectation,
+                    bootcamp: data?.body?.bootcamp || null,
                 }
+
 
                 // save to table job_seeker
                 const saveJobSeeker = await job_seeker.create(payload)
