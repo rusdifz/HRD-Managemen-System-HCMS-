@@ -133,8 +133,9 @@ class authHelper {
                     return resolve({ result: 'tambah data gagal', error: true })
                 }
 
+
                 // // add experience
-                if (data?.body?.department && data?.body?.department.length > 0) {
+                if (data?.body?.department && data?.body?.department?.length > 0) {
                     for (let i = 0; i < data?.body?.department?.length; i++) {
                         const saveExperience = await experience_job_seeker.create({
                             id: nanoid(),
@@ -150,9 +151,8 @@ class authHelper {
                 }
 
                 // add education
-                if (data?.body?.institute_name && data?.body?.institute_name.length > 0) {
+                if (data?.body?.institute_name && data?.body?.institute_name?.length > 0) {
                     for (let i = 0; i < data?.body?.institute_name?.length; i++) {
-                        console.log(data?.body?.institute_name[i]);
                         const saveEdication = await education_job_seeker.create({
                             id: nanoid(),
                             job_seeker_id: saveUsers?.id,
@@ -167,9 +167,8 @@ class authHelper {
                 }
 
                 // // add certificate 
-                if (data?.body?.certificate_name && data?.body?.certificate_name.length > 0) {
+                if (data?.body?.certificate_name && data?.body?.certificate_name?.length > 0) {
                     for (let i = 0; i < data?.body?.certificate_name?.length; i++) {
-                        console.log(data?.body?.certificate_name[i]);
                         const saveEdication = await certificate_job_seeker.create({
                             id: nanoid(),
                             job_seeker_id: saveUsers?.id,
