@@ -430,7 +430,8 @@ class payslipQueries {
                         // });
                         const browser = await puppeteer.launch({
                             // executablePath: '/usr/bin/chromium-browser'
-                            executablePath: '/usr/bin/',
+                            // executablePath: '/usr/bin/',
+                            headless: true,
                             args: ['--no-sandbox', '--disable-setuid-sandbox']
                         })
                         const page = await browser.newPage();
@@ -540,6 +541,7 @@ class payslipQueries {
                 return resolve({ error: null, result: { message: 'success' } })
 
             } catch (error) {
+                console.log(error)
                 reject(error)
             }
         })
