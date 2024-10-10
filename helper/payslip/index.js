@@ -430,7 +430,8 @@ class payslipQueries {
                         // });
                         const browser = await puppeteer.launch({
                             // executablePath: '/usr/bin/chromium-browser'
-                            executablePath: '/usr/bin/'
+                            executablePath: '/usr/bin/',
+                            args: ['--no-sandbox', '--disable-setuid-sandbox']
                         })
                         const page = await browser.newPage();
 
