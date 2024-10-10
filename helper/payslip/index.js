@@ -425,9 +425,12 @@ class payslipQueries {
 
                         // Generate PDF using Puppeteer
                         // const browser = await puppeteer.launch();
+                        // const browser = await puppeteer.launch({
+                        //     args: ['--no-sandbox', '--disable-setuid-sandbox']
+                        // });
                         const browser = await puppeteer.launch({
-                            args: ['--no-sandbox', '--disable-setuid-sandbox']
-                        });
+                            executablePath: '/usr/bin/chromium-browser'
+                        })
                         const page = await browser.newPage();
 
                         // Set content to HTML template
@@ -455,7 +458,6 @@ class payslipQueries {
 
                     }
 
-                    console.log(arrDataSave, 'xxx')
                     if (arrDataSave.length > 0) {
                         let arrSortNoDuplicate = []
                         for (let b = 0; b < arrDataSave.length; b++) {
@@ -493,7 +495,7 @@ class payslipQueries {
                             })
 
                             if (checkData) {
-                                console.log(checkData, 'update')
+
                                 if (checkData?.file) {
                                     fs.unlink(checkData?.file?.split(configEnv.base_url)[1], (err) => {
                                         if (err) {
@@ -521,7 +523,7 @@ class payslipQueries {
                         }
 
                         if (arrSortNoDuplicate?.length > 0) {
-                            console.log(arrSortNoDuplicate, 'arrSortNoDuplicate')
+
                             await models['payslip_history'].bulkCreate(arrSortNoDuplicate, {
                                 validate: true,
                                 individualHooks: true
