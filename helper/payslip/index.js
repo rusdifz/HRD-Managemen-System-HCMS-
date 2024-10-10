@@ -259,7 +259,7 @@ class payslipQueries {
                                                         <tr>
                                                             <td><span class="font-bold">PAYSLIP</span></td>
                                                             <td style="text-align: right"><span
-                                                                    class="font-bold">${arrData[a].data_product_digital.name || '-'}</span></td>
+                                                                    class="font-bold">${arrData[a]?.data_product_digital?.name || '-'}</span></td>
                                                         </tr>
                                                     </table>
                                                     <br>
@@ -286,7 +286,7 @@ class payslipQueries {
                                                             </tr>
                                                             <tr>
                                                                 <td class="font-semibold">Organization</td>
-                                                                <td>: ${arrData[a].data_product_digital.name || '-'}</td>
+                                                                <td>: ${arrData[a]?.data_product_digital?.name || '-'}</td>
                                                                 <td></td>
                                                                 <td></td>
                                                             </tr>
