@@ -429,7 +429,8 @@ class payslipQueries {
                         //     args: ['--no-sandbox', '--disable-setuid-sandbox']
                         // });
                         const browser = await puppeteer.launch({
-                            executablePath: '/usr/bin/chromium-browser'
+                            // executablePath: '/usr/bin/chromium-browser'
+                            executablePath: '/usr/bin/'
                         })
                         const page = await browser.newPage();
 
