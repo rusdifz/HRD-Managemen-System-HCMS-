@@ -75,13 +75,15 @@ class authHelper {
     static saveRegis(data) {
         return new Promise(async (resolve, reject) => {
             try {
+
+
                 // curriculum_vitae: data.files.curriculum_vitae ? configEnv.base_url + data.files.curriculum_vitae?.[0].path : null,
                 // photo: data.files.photo ? configEnv.base_url + data.files.photo?.[0].path : null,
 
                 // required cv
-                if (data?.files?.curriculum_vitae.length < 1) return resolve({ error: true, result: { message: 'curriculum vitae is required' } })
+                if (data?.files?.curriculum_vitae?.length < 1) return resolve({ error: true, result: { message: 'curriculum vitae is required' } })
                 // required photo
-                if (data?.files?.photo.length < 1) return resolve({ error: true, result: { message: 'photo is required' } })
+                if (data?.files?.photo?.length < 1) return resolve({ error: true, result: { message: 'photo is required' } })
 
                 const payloadSend = {
                     name: data.body.fullname,
@@ -127,6 +129,7 @@ class authHelper {
                 }
 
 
+
                 // save to table job_seeker
                 const saveJobSeeker = await job_seeker.create(payload)
                 if (!saveJobSeeker) {
@@ -147,6 +150,7 @@ class authHelper {
                             end_working: data?.body?.end_working?.[i] ? moment(data?.body?.end_working?.[i]).format('YYYY-MM-DD h:mm:ss') : null,
                             location: data?.body?.location[i]
                         })
+
                     }
                 }
 
@@ -163,13 +167,14 @@ class authHelper {
                             end_study: data?.body?.end_study?.[i] ? moment(data?.body?.end_study?.[i]).format('YYYY-MM-DD h:mm:ss') : null,
                             ipk: data?.body?.ipk[i]
                         })
+
                     }
                 }
 
                 // // add certificate 
                 if (data?.body?.certificate_name && data?.body?.certificate_name?.length > 0) {
                     for (let i = 0; i < data?.body?.certificate_name?.length; i++) {
-                        const saveEdication = await certificate_job_seeker.create({
+                        const sertificate = await certificate_job_seeker.create({
                             id: nanoid(),
                             job_seeker_id: saveUsers?.id,
                             certificate_name: data?.body?.certificate_name[i],
@@ -177,6 +182,7 @@ class authHelper {
                             scores: data?.body?.scores[i] ? data?.body?.scores[i] : null,
                             certificate_year: data?.body?.certificate_year[i],
                         })
+
                     }
                 }
 
@@ -192,6 +198,7 @@ class authHelper {
                         npwp: data.files.npwp ? configEnv.base_url + data.files.npwp?.[0].path : null,
                         bpjs: data.files.bpjs ? configEnv.base_url + data.files.bpjs?.[0].path : null,
                     }
+
                     const saveDocument = await document_job_seeker.create(payloadDocument)
                 }
                 resolve({
@@ -295,15 +302,15 @@ class authHelper {
                         where: { job_seeker_id: data.id }
                     })
                     for (let i = 0; i < data?.body?.institute_name?.length; i++) {
-                        console.log(data?.body?.institute_name[i]);
+
                         const saveEdication = await education_job_seeker.create({
                             id: nanoid(),
                             job_seeker_id: data.id,
-                            institute_name: data?.body?.department[i],
-                            degree: data?.body?.degree[i],
-                            education_program: data?.body?.education_program[i],
+                            institute_name: data?.body?.department?.[i],
+                            degree: data?.body?.degree?.[i],
+                            education_program: data?.body?.education_program?.[i],
                             start_study: moment(data?.body?.start_study[i]).format('YYYY-DD-MM h:mm:ss'),
-                            end_study: data?.body?.end_study[i] ? moment(data?.body?.end_study[i]).format('YYYY-DD-MM h:mm:ss') : null,
+                            end_study: data?.body?.end_study?.[i] ? moment(data?.body?.end_study[i]).format('YYYY-DD-MM h:mm:ss') : null,
                             ipk: data?.body?.ipk[i]
                         })
                     }
@@ -315,14 +322,13 @@ class authHelper {
                         where: { job_seeker_id: data.id }
                     })
                     for (let i = 0; i < data?.body?.certificate_name?.length; i++) {
-                        console.log(data?.body?.certificate_name[i]);
                         const saveEdication = await certificate_job_seeker.create({
                             id: nanoid(),
                             job_seeker_id: data.id,
-                            certificate_name: data?.body?.certificate_name[i],
-                            organizer: data?.body?.organizer[i],
-                            scores: data?.body?.scores[i],
-                            certificate_year: data?.body?.certificate_year[i],
+                            certificate_name: data?.body?.certificate_name?.[i],
+                            organizer: data?.body?.organizer?.[i],
+                            scores: data?.body?.scores?.[i],
+                            certificate_year: data?.body?.certificate_year?.[i],
                         })
                     }
                 }
