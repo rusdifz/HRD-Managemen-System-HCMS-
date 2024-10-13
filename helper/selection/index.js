@@ -88,7 +88,7 @@ class selectionHelper {
                             include: [
                                 {
                                     model: job_seeker, as: 'data_job_seeker',
-                                    attributes: ['id', 'place_birth', 'date_birth', 'linkedin', 'handphone', 'residential_address', 'address_on_identity_card', 'marital_status', 'identity_number', 'npwp_number', 'bpjskes', 'bpjstik', 'bank_account_number', 'work_position', 'salary_exspectation']
+                                    attributes: ['id', 'place_birth', 'date_birth', 'linkedin', 'handphone', 'residential_address', 'address_on_identity_card', 'marital_status', 'identity_number', 'npwp_number', 'bpjskes', 'bpjstik', 'bank_account_number', 'work_position', 'salary_exspectation', 'bootcamp']
                                 },
                                 {
                                     model: experience_job_seeker, as: 'data_experience',
@@ -122,6 +122,7 @@ class selectionHelper {
                                 job_seeker_id: getCandidate[x]?.dataValues?.id,
                                 photo: photo || null,
                                 name: getCandidate[x]?.dataValues?.name,
+                                bootcamp: getCandidate[x]?.dataValues?.data_job_seeker[x]?.bootcamp || null,
                                 salary_expectation: getCandidate[x]?.dataValues?.data_job_seeker[x]?.salary_exspectation || null,
                                 education: getCandidate[x]?.dataValues?.data_education,
                                 finaly_selection: getCandidate[x]?.dataValues?.finaly_selection == 0 ? false : true,
@@ -273,7 +274,7 @@ class selectionHelper {
                     include: [
                         {
                             model: job_seeker, as: 'data_job_seeker',
-                            attributes: ['id', 'place_birth', 'date_birth', 'linkedin', 'handphone', 'residential_address', 'address_on_identity_card', 'marital_status', 'identity_number', 'npwp_number', 'bpjskes', 'bpjstik', 'bank_account_number', 'bank_account_name', 'bank_name', 'emergency_name', 'emergency_number', 'emergency_status', 'scope', 'work_position', 'salary_exspectation']
+                            attributes: ['id', 'place_birth', 'date_birth', 'linkedin', 'handphone', 'residential_address', 'address_on_identity_card', 'marital_status', 'identity_number', 'npwp_number', 'bpjskes', 'bpjstik', 'bank_account_number', 'bank_account_name', 'bank_name', 'emergency_name', 'emergency_number', 'emergency_status', 'scope', 'work_position', 'salary_exspectation', 'bootcamp']
                         },
                         {
                             model: experience_job_seeker, as: 'data_experience',
@@ -304,7 +305,6 @@ class selectionHelper {
                     }
                 })
             } catch (error) {
-                console.log(error);
                 reject(error)
             }
         })
@@ -1219,6 +1219,20 @@ class selectionHelper {
                     const dataBody = data.body?.data
                     let msgResponse
 
+                    let countGradeActive = 0
+                    const checkAllActive = await dataBody.filter(async (valDetail) => {
+                        await valDetail.grade_list.filter((valGradeList) => {
+
+                            if (valGradeList?.status === 'active') {
+                                countGradeActive += 1
+                            }
+                        })
+                    })
+
+
+                    if (countGradeActive < 1) return resolve({ error: true, result: { message: 'minimal ada 1 grade yang dipilih' } })
+
+
                     // check apakah sudah pernah set grade by job_post_id
                     const checkData = await grade_selection.findAll({
                         where: {
@@ -1233,6 +1247,9 @@ class selectionHelper {
                             }
                         })
                     }
+
+
+
                     for (let i = 0; i < dataBody.length; i++) {
                         const category_id = dataBody[i]?.category_id;
                         const gradeList = dataBody[i]?.grade_list
