@@ -2501,7 +2501,8 @@ class selectionHelper {
                     const checkDocument = await document_job_seeker.findOne({
                         where: {
                             job_seeker_id: getList[a].dataValues?.employee_data?.id
-                        }
+                        },
+                        attributes: ['curriculum_vitae', 'photo', 'ktp', 'kk', 'npwp', 'bpjs']
                     })
 
                     let document_completes = false
@@ -2532,7 +2533,8 @@ class selectionHelper {
                     const getSeekerData = await job_seeker.findOne({
                         where: {
                             user_id: getList[a].dataValues?.employee_data?.id
-                        }
+                        },
+                        attributes: ['place_birth', 'date_birth', 'linkedin', 'handphone', 'residential_address', 'address_on_identity_card', 'marital_status', 'identity_number', 'bank_account_number', 'salary_exspectation', 'bank_account_name', 'bank_name', 'emergency_name', 'emergency_number', 'emergency_status', 'scope', 'gender']
                     })
 
 
