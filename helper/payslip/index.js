@@ -94,23 +94,24 @@ class payslipQueries {
                 let getData = await fetchData(page);
 
 
+
                 arrData = [...arrData, ...getData];
 
                 // Selama jumlah data yang diambil sama dengan perPage, lanjutkan ke halaman selanjutnya
-                while (getData.length === perPage) {
+                while (getData?.length === perPage) {
                     page++; // Increment halaman
                     getData = await fetchData(page);
                     getData = getData.data?.data;
 
-                    if (getData.length > 0) {
+                    if (getData?.length > 0) {
                         arrData = [...arrData, ...getData];
                     }
                 }
 
 
-                if (arrData && arrData.length > 0) {
+                if (arrData && arrData?.length > 0) {
                     let arrDataSave = []
-                    for (let a = 0; a < arrData.length; a++) {
+                    for (let a = 0; a < arrData?.length; a++) {
 
                         const payslipHtml = `
                                                 <!DOCTYPE html>
@@ -448,10 +449,11 @@ class payslipQueries {
                             id: nanoid(),
                             year: moment(new Date()).format('YYYY'),
                             month: data?.body?.month,
-                            job_provider_id: arrData[a].data_product_digital.id,
-                            employee_id: arrData[a].data_employee?.id,
+                            job_provider_id: arrData?.[a].data_product_digital?.id,
+                            employee_id: arrData?.[a].data_employee?.id,
                             file: `${configEnv.base_url}public/payslip/payslip-${moment(new Date()).format('YYYYMMDD')}-${arrData[a].data_employee?.employee_data?.name.replace(/\s/g, '').toLowerCase()}.pdf`
                         })
+
 
                         // send email
                         const { error, message } = sendEmailHelper.emailPayslipSend({ email: arrData[a].data_employee?.employee_data?.email, urlFile: `${configEnv.base_url}public/payslip/payslip-${moment(new Date()).format('YYYYMMDD')}-${arrData[a].data_employee?.employee_data?.name.replace(/\s/g, '').toLowerCase()}.pdf` })
