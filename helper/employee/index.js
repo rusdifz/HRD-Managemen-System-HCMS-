@@ -53,6 +53,10 @@ class employeeHelper {
 
                 let dataAll = []
 
+                let countNoneStatus = 0
+                let countSentStatus = 0
+                let countEmplyeeSignedStatus = 0
+                let countFullSignedStatus = 0
                 for (let i = 0; i < getEmployee.length; i++) {
 
                     const objEmployee = {
@@ -93,6 +97,16 @@ class employeeHelper {
                         objEmployee.request_type = getTypeRequest?.request_type ? getTypeRequest?.request_type : null
 
                         objEmployee.tracking_document = trackingDocument.status || null
+
+                        if (trackingDocument.status === 'sent') {
+                            countSentStatus += 1
+                        } else if (trackingDocument.status === 'employee signed') {
+                            countEmplyeeSignedStatus += 1
+                        } else if (trackingDocument.status === 'full signed') {
+                            countFullSignedStatus += 1
+                        } else {
+                            countNoneStatus += 1
+                        }
                     } else {
                         objEmployee.tracking_document = 'none'
                     }
@@ -116,7 +130,21 @@ class employeeHelper {
                     paginate.push(element)
 
                 }
-                resolve({ error: null, result: { message: 'success', data: { paginate: paginate, is_page: page, count_employee: countAllRows?.length, employee_list: dataAll } } })
+                resolve({
+                    error: null, result: {
+                        message: 'success',
+                        data: {
+                            paginate: paginate,
+                            is_page: page,
+                            count_employee: countAllRows?.length,
+                            count_none_status: countNoneStatus,
+                            count_sent_status: countSentStatus,
+                            count_emoloyee_signed_status: countEmplyeeSignedStatus,
+                            count_full_signed_status: countFullSignedStatus,
+                            employee_list: dataAll
+                        }
+                    }
+                })
             } catch (error) {
                 reject(error)
             }
