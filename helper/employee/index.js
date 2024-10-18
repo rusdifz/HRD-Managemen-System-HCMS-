@@ -102,7 +102,10 @@ class employeeHelper {
 
                 // count all data
                 const countAllRows = await employee.findAll({
-                    where: whereClause
+                    where: {
+                        job_provider_id: data.job_provider_id,
+                        is_active: 'active'
+                    }
                 })
 
 
@@ -113,7 +116,7 @@ class employeeHelper {
                     paginate.push(element)
 
                 }
-                resolve({ error: null, result: { message: 'success', data: { paginate: paginate, is_page: page, employee_list: dataAll } } })
+                resolve({ error: null, result: { message: 'success', data: { paginate: paginate, is_page: page, count_employee: countAllRows?.length, employee_list: dataAll } } })
             } catch (error) {
                 reject(error)
             }
