@@ -139,7 +139,7 @@ class employeeHelper {
                             count_employee: countAllRows?.length,
                             count_none_status: countNoneStatus,
                             count_sent_status: countSentStatus,
-                            count_emoloyee_signed_status: countEmplyeeSignedStatus,
+                            count_employee_signed_status: countEmplyeeSignedStatus,
                             count_full_signed_status: countFullSignedStatus,
                             employee_list: dataAll
                         }
