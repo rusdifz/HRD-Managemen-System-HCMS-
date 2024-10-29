@@ -9,12 +9,9 @@ RUN apk add --no-cache \
   ca-certificates \
   ttf-freefont \
   && rm -rf /var/cache/*
-
 # Set path untuk Chromium (Puppeteer membutuhkan path ini)
 ENV PUPPETEER_EXECUTABLE_PATH=/usr/bin/chromium-browser
-
-# Buat direktori aplikasi
-WORKDIR /usr/src/app
+# Create app directory
 
 # Copy dan install dependencies aplikasi
 COPY package*.json ./
