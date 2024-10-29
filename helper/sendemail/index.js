@@ -221,8 +221,7 @@ class sendEmailHelper {
                 }
 
                 const transporter = nodemailer.createTransport({
-                    service: "gmail",
-                    host: "smtp.gmail.com",
+                    host: "mail.productscala.online",
                     port: 465,
                     secure: true,
                     auth: {
@@ -230,6 +229,19 @@ class sendEmailHelper {
                         pass: configEnv.password,
                     },
                 })
+
+
+                // gmail
+                // const transporter = nodemailer.createTransport({
+                //     service: "gmail",
+                //     host: "smtp.gmail.com",
+                //     port: 465,
+                //     secure: true,
+                //     auth: {
+                //         user: configEnv.email,
+                //         pass: configEnv.password,
+                //     },
+                // })
 
                 const mailDetails = {
                     from: `HCMS Scala <${configEnv.email}>`, // sender address

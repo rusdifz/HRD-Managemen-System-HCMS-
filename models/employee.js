@@ -10,7 +10,7 @@ module.exports = (sequelize, DataTypes) => {
      * The `models/index` file will call this method automatically.
      */
     static associate(models) {
-      employee.belongsTo(models.users, { foreignKey: 'job_seeker_id', as: 'employee_data' })
+      employee.belongsTo(models.users, { foreignKey: 'user_id', as: 'employee_data' })
       employee.belongsTo(models.master_job_levels, { foreignKey: 'job_level_id', as: 'job_level' })
       employee.belongsTo(models.job_provider, { foreignKey: 'job_provider_id', as: 'job_provider_data' })
       employee.belongsTo(models.master_job_specialists, { foreignKey: 'job_specialist_id', as: 'job_specialist' })
@@ -22,7 +22,7 @@ module.exports = (sequelize, DataTypes) => {
   employee.init({
     registration_number_employees: DataTypes.STRING,
     job_provider_id: DataTypes.STRING,
-    job_seeker_id: DataTypes.INTEGER,
+    user_id: DataTypes.INTEGER,
     job_level_id: DataTypes.INTEGER,
     job_specialist_id: DataTypes.INTEGER,
     employee_type: DataTypes.STRING,
