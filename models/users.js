@@ -15,7 +15,7 @@ module.exports = (sequelize, DataTypes) => {
             users.hasMany(models.certificate_job_seeker, { foreignKey: 'job_seeker_id', as: 'data_certificate' })
             users.hasMany(models.document_job_seeker, { foreignKey: 'job_seeker_id', as: 'data_document' })
             users.hasMany(models.job_seeker, { foreignKey: 'user_id', as: 'data_job_seeker' })
-            users.hasMany(models.employee, { foreignKey: 'user_id' })
+            users.hasMany(models.employee, { foreignKey: 'job_seeker_id' })
             // users.belongsTo(models.apply_job, { foreignKey: 'job_seeker_id' })
         }
     }
