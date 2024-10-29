@@ -197,7 +197,7 @@ module.exports = {
 
             const getListEmployee = await employee.findOne({
                 where: {
-                    user_id: req.decoded.userId,
+                    job_seeker_id: req.decoded.userId,
                     is_active: "active"
                 },
                 include: [
