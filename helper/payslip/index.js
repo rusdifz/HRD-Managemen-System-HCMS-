@@ -67,8 +67,8 @@ class payslipQueries {
                     const browser = await puppeteer.launch({
                         headless: true,
                         args: ['--no-sandbox', '--disable-setuid-sandbox'],
-                        timeout: 60000,
-                        protocolTimeout: 60000
+                        timeout: 180000,
+                        protocolTimeout: 180000
                     });
 
                     for (let a = 0; a < arrData.length; a++) {
