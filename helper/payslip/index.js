@@ -115,7 +115,9 @@ class payslipQueries {
                         // executablePath: '/usr/bin/chromium-browser'
                         // executablePath: '/usr/bin/',
                         headless: true,
-                        args: ['--no-sandbox', '--disable-setuid-sandbox']
+                        args: ['--no-sandbox', '--disable-setuid-sandbox'],
+                        timeout: 60000, // Default is 30 seconds, you can increase it to 60 seconds
+                        protocolTimeout: 60000,
                     })
                     for (let a = 0; a < arrData?.length; a++) {
 
