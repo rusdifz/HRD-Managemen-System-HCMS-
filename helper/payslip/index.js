@@ -3,6 +3,7 @@ require('dotenv').config()
 const configEnv = process.env
 const sha256 = require('sha256')
 const puppeteer = require('puppeteer');
+const { Cluster } = require('puppeteer-cluster');
 const currencyConvertHelper = require('../../middleware/currency')
 const moment = require('moment')
 const fs = require('fs');
@@ -15,12 +16,14 @@ class payslipQueries {
     static blastPayslip(data) {
         return new Promise(async (resolve, reject) => {
             try {
+                // Validasi screet_key
                 if (!data.screet_key) return resolve({ error: true, result: { message: "screet_key is required" } });
-                if (data.screet_key !== sha256(configEnv.screet_key)) return resolve({ error: true, result: { message: "screet_key tidak valid" } });
+                if (data?.screet_key !== sha256(configEnv.screet_key)) return resolve({ error: true, result: { message: "screet_key tidak valid" } });
 
+                // Validasi product_digital_id jika ada
                 if (data?.queries?.product_digital_id) {
                     const checkValidProductDigital = await models['job_provider'].findOne({
-                        where: { id: data.queries.product_digital_id }
+                        where: { id: data?.queries?.product_digital_id }
                     });
                     if (!checkValidProductDigital) return resolve({ error: true, result: { message: "product_digital_id invalid" } });
                 }
@@ -29,11 +32,13 @@ class payslipQueries {
                 let page = 1;
                 const perPage = 100;
 
+                // Fungsi untuk mengambil data dengan pagination
                 const fetchData = async (page) => {
                     const whereClause = {};
-                    if (data?.queries?.product_digital_id) whereClause.product_digital_id = data.queries.product_digital_id;
-                    if (data?.queries?.year) whereClause.tahun = data.queries.year;
-                    if (data?.queries?.month) whereClause.bulan = data.queries.month;
+
+                    if (data?.queries?.product_digital_id) whereClause.product_digital_id = data?.queries?.product_digital_id;
+                    if (data?.queries?.year) whereClause.tahun = data?.queries?.year;
+                    if (data?.queries?.month) whereClause.bulan = data?.queries?.month;
 
                     return await models['m_d_merge_all_ta'].findAll({
                         where: whereClause,
@@ -42,7 +47,10 @@ class payslipQueries {
                             {
                                 model: models['employee'], as: 'data_employee',
                                 include: [
-                                    { model: models['users'], as: 'employee_data', include: [{ model: models['job_seeker'], as: 'data_job_seeker' }] },
+                                    {
+                                        model: models['users'], as: 'employee_data',
+                                        include: [{ model: models['job_seeker'], as: 'data_job_seeker' }]
+                                    },
                                     { model: models['master_job_levels'], as: 'job_level', attributes: ['id', 'job_level_name'] },
                                     { model: models['master_job_specialists'], as: 'job_specialist', attributes: ['id', 'job_specialist_name'] }
                                 ]
@@ -53,24 +61,39 @@ class payslipQueries {
                     });
                 };
 
+                // Ambil data untuk halaman pertama
                 let getData = await fetchData(page);
                 arrData = [...arrData, ...getData];
 
-                while (getData.length === perPage) {
+                // Loop untuk mengambil semua halaman
+                while (getData?.length === perPage) {
                     page++;
                     getData = await fetchData(page);
-                    if (getData.length > 0) arrData = [...arrData, ...getData];
+                    if (getData?.length > 0) arrData = [...arrData, ...getData];
                 }
 
-                if (arrData.length > 0) {
+                if (arrData && arrData.length > 0) {
                     let arrDataSave = [];
-                    const browser = await puppeteer.launch({
-                        headless: true,
-                        args: ['--no-sandbox', '--disable-setuid-sandbox'],
-                        timeout: 180000,
-                        protocolTimeout: 180000
+
+                    // Inisialisasi Puppeteer Cluster
+                    const cluster = await Cluster.launch({
+                        concurrency: Cluster.CONCURRENCY_PAGE,
+                        maxConcurrency: 5, // Sesuaikan berdasarkan kemampuan server
+                        puppeteerOptions: {
+                            headless: true,
+                            args: ['--no-sandbox', '--disable-setuid-sandbox'],
+                            protocolTimeout: 120000,
+                            timeout: 120000
+                        }
                     });
 
+                    // Definisi task untuk cluster
+                    await cluster.task(async ({ page, data }) => {
+                        await page.setContent(data.html, { waitUntil: 'networkidle0' });
+                        await page.pdf({ path: data.path, format: 'A4' });
+                    });
+
+                    // Loop untuk memproses setiap item data
                     for (let a = 0; a < arrData.length; a++) {
                         const payslipHtml = `
                         <!DOCTYPE html>
@@ -374,50 +397,83 @@ class payslipQueries {
                     </body >
                     </html >
 
-`;
-                        const filePath = path.join(__dirname, `../../public/payslip/payslip-${moment().format('YYYYMMDD')}-${arrData[a]?.data_employee?.employee_data?.name?.replace(/\s/g, '').toLowerCase()}.pdf`);
+                         `; // bagian HTML Anda
 
+                        const filePath = path.join(__dirname, `../../public/payslip/payslip-${moment(new Date()).format('YYYYMMDD')}-${arrData[a].data_employee?.employee_data?.name.replace(/\s/g, '').toLowerCase()}.pdf`);
                         if (!fs.existsSync(path.join(__dirname, '../../public/payslip/'))) {
                             fs.mkdirSync(path.join(__dirname, '../../public/payslip'));
                         }
 
-                        const page = await browser.newPage();
-                        await page.setContent(payslipHtml, { waitUntil: 'networkidle0' });
-                        await page.pdf({ path: filePath, format: 'A4' });
+                        // Enqueue ke cluster untuk diproses
+                        await cluster.queue({
+                            html: payslipHtml,
+                            path: filePath
+                        });
 
                         arrDataSave.push({
                             id: nanoid(),
-                            year: moment().format('YYYY'),
+                            year: moment(new Date()).format('YYYY'),
                             month: data?.body?.month,
-                            job_provider_id: arrData[a]?.data_product_digital?.id,
-                            employee_id: arrData[a]?.data_employee?.id,
-                            file: `${configEnv.base_url}public/payslip/payslip-${moment().format('YYYYMMDD')}-${arrData[a]?.data_employee?.employee_data?.name.replace(/\s/g, '').toLowerCase()}.pdf`
+                            job_provider_id: arrData[a].data_product_digital?.id,
+                            employee_id: arrData[a].data_employee?.id,
+                            file: `${configEnv.base_url}public/payslip/payslip-${moment(new Date()).format('YYYYMMDD')}-${arrData[a].data_employee?.employee_data?.name.replace(/\s/g, '').toLowerCase()}.pdf`
                         });
 
-                        try {
-                            const { error, message } = await sendEmailHelper.emailPayslipSend({
-                                email: arrData[a]?.data_employee?.employee_data?.email,
-                                urlFile: `${configEnv.base_url}public/payslip/payslip-${moment().format('YYYYMMDD')}-${arrData[a]?.data_employee?.employee_data?.name.replace(/\s/g, '').toLowerCase()}.pdf`
+                        // Pengiriman email menggunakan sendEmailHelper
+                        const { error, message } = sendEmailHelper.emailPayslipSend({
+                            email: arrData[a].data_employee?.employee_data?.email,
+                            urlFile: `${configEnv.base_url}public/payslip/payslip-${moment(new Date()).format('YYYYMMDD')}-${arrData[a].data_employee?.employee_data?.name.replace(/\s/g, '').toLowerCase()}.pdf`
+                        });
+                        if (error) return resolve({ error: true, result: message });
+                    }
+
+                    await cluster.idle();
+                    await cluster.close();
+
+                    // Proses penyimpanan data di database
+                    if (arrDataSave.length > 0) {
+                        let arrSortNoDuplicate = [];
+                        for (let b = 0; b < arrDataSave.length; b++) {
+                            const checkData = await models['payslip_history'].findOne({
+                                where: {
+                                    year: arrDataSave[b]?.year,
+                                    month: arrDataSave[b]?.month,
+                                    job_provider_id: arrDataSave[b]?.job_provider_id,
+                                    employee_id: arrDataSave[b]?.employee_id,
+                                },
+                                include: [{ model: models['employee'], as: 'data_employee' }]
                             });
-                            if (error) return resolve({ error: true, result: message });
-                        } catch (err) {
-                            console.error('Email error:', err);
+
+                            if (checkData && checkData?.file) {
+                                fs.unlink(checkData.file.split(configEnv.base_url)[1], (err) => {
+                                    if (err) console.log('Error saat menghapus file:', err);
+                                });
+                                await checkData.update({ file: arrDataSave[b].file });
+                            } else {
+                                arrSortNoDuplicate.push(arrDataSave[b]);
+                            }
+                        }
+
+                        if (arrSortNoDuplicate.length > 0) {
+                            await models['payslip_history'].bulkCreate(arrSortNoDuplicate, {
+                                validate: true,
+                                individualHooks: true
+                            });
                         }
                     }
 
-                    await browser.close();
-                    // Save payslip history and process duplicates as per your original logic...
+                    return resolve({ error: null, result: { message: 'success' } });
                 } else {
                     return resolve({ error: true, result: { message: 'master data merge ta kosong' } });
                 }
 
-                return resolve({ error: null, result: { message: 'success' } });
             } catch (error) {
-                console.error(error);
+                console.log(error);
                 reject(error);
             }
         });
     }
+
 
 
     static payslipFromSeeker(data) {
