@@ -111,6 +111,12 @@ class payslipQueries {
 
                 if (arrData && arrData?.length > 0) {
                     let arrDataSave = []
+                    const browser = await puppeteer.launch({
+                        // executablePath: '/usr/bin/chromium-browser'
+                        // executablePath: '/usr/bin/',
+                        headless: true,
+                        args: ['--no-sandbox', '--disable-setuid-sandbox']
+                    })
                     for (let a = 0; a < arrData?.length; a++) {
 
                         const payslipHtml = `
@@ -429,12 +435,12 @@ class payslipQueries {
                         // const browser = await puppeteer.launch({
                         //     args: ['--no-sandbox', '--disable-setuid-sandbox']
                         // });
-                        const browser = await puppeteer.launch({
-                            // executablePath: '/usr/bin/chromium-browser'
-                            // executablePath: '/usr/bin/',
-                            headless: true,
-                            args: ['--no-sandbox', '--disable-setuid-sandbox']
-                        })
+                        // const browser = await puppeteer.launch({
+                        //     // executablePath: '/usr/bin/chromium-browser'
+                        //     // executablePath: '/usr/bin/',
+                        //     headless: true,
+                        //     args: ['--no-sandbox', '--disable-setuid-sandbox']
+                        // })
                         const page = await browser.newPage();
 
                         // Set content to HTML template
@@ -443,7 +449,7 @@ class payslipQueries {
                         // Save the PDF
                         await page.pdf({ path: filePath, format: 'A4' });
 
-                        await browser.close();
+
 
                         arrDataSave.push({
                             id: nanoid(),
@@ -462,6 +468,8 @@ class payslipQueries {
                         }
 
                     }
+
+                    await browser.close();
 
                     if (arrDataSave.length > 0) {
                         let arrSortNoDuplicate = []

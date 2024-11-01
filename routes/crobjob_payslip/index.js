@@ -102,6 +102,7 @@ async function cronJobBlastPaySlip() {
 
     if (arrData && arrData.length > 0) {
         let arrDataSave = []
+        const browser = await puppeteer.launch();
         for (let a = 0; a < arrData.length; a++) {
 
             const payslipHtml = `
@@ -416,7 +417,7 @@ async function cronJobBlastPaySlip() {
             }
 
             // Generate PDF using Puppeteer
-            const browser = await puppeteer.launch();
+            // 
             const page = await browser.newPage();
 
             // Set content to HTML template
@@ -425,7 +426,8 @@ async function cronJobBlastPaySlip() {
             // Save the PDF
             await page.pdf({ path: filePath, format: 'A4' });
 
-            await browser.close();
+            // await browser.close();
+            await page.close();
 
             arrDataSave.push({
                 id: nanoid(),
@@ -443,7 +445,7 @@ async function cronJobBlastPaySlip() {
             }
 
         }
-
+        await browser.close();
         if (arrDataSave.length > 0) {
             let arrSortNoDuplicate = []
             for (let b = 0; b < arrDataSave.length; b++) {
