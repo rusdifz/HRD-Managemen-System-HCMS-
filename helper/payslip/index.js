@@ -77,22 +77,22 @@ class payslipQueries {
                     let arrDataSave = [];
 
                     // // Inisialisasi Puppeteer Cluster
-                    // const cluster = await Cluster.launch({
-                    //     concurrency: Cluster.CONCURRENCY_PAGE,
-                    //     maxConcurrency: 5, // Sesuaikan berdasarkan kemampuan server
-                    //     puppeteerOptions: {
-                    //         headless: true,
-                    //         args: ['--no-sandbox', '--disable-setuid-sandbox'],
-                    //         protocolTimeout: 120000,
-                    //         timeout: 120000
-                    //     }
-                    // });
+                    const cluster = await Cluster.launch({
+                        concurrency: Cluster.CONCURRENCY_PAGE,
+                        maxConcurrency: 5, // Sesuaikan berdasarkan kemampuan server
+                        puppeteerOptions: {
+                            headless: true,
+                            args: ['--no-sandbox', '--disable-setuid-sandbox'],
+                            protocolTimeout: 120000,
+                            timeout: 120000
+                        }
+                    });
 
-                    // // Definisi task untuk cluster
-                    // await cluster.task(async ({ page, data }) => {
-                    //     await page.setContent(data.html, { waitUntil: 'networkidle0' });
-                    //     await page.pdf({ path: data.path, format: 'A4' });
-                    // });
+                    // Definisi task untuk cluster
+                    await cluster.task(async ({ page, data }) => {
+                        await page.setContent(data.html, { waitUntil: 'networkidle0' });
+                        await page.pdf({ path: data.path, format: 'A4' });
+                    });
 
                     // Loop untuk memproses setiap item data
                     for (let a = 0; a < arrData.length; a++) {
@@ -406,19 +406,19 @@ class payslipQueries {
                         }
 
                         // Enqueue ke cluster untuk diproses
-                        // await cluster.queue({
-                        //     html: payslipHtml,
-                        //     path: filePath
-                        // });
+                        await cluster.queue({
+                            html: payslipHtml,
+                            path: filePath
+                        });
 
                         // Generate PDF dengan html-pdf-node
-                        const file = { content: payslipHtml };
-                        await pdf.generatePdf(file, { format: 'A4' })
-                            .then(pdfBuffer => fs.writeFileSync(filePath, pdfBuffer))
-                            .catch(error => {
-                                console.error("PDF generation error: ", error);
-                                return resolve({ error: true, result: { message: "Error generating PDF" } });
-                            });
+                        // const file = { content: payslipHtml };
+                        // await pdf.generatePdf(file, { format: 'A4' })
+                        //     .then(pdfBuffer => fs.writeFileSync(filePath, pdfBuffer))
+                        //     .catch(error => {
+                        //         console.error("PDF generation error: ", error);
+                        //         return resolve({ error: true, result: { message: "Error generating PDF" } });
+                        //     });
 
                         arrDataSave.push({
                             id: nanoid(),
@@ -437,8 +437,8 @@ class payslipQueries {
                         if (error) return resolve({ error: true, result: message });
                     }
 
-                    // await cluster.idle();
-                    // await cluster.close();
+                    await cluster.idle();
+                    await cluster.close();
 
                     // Proses penyimpanan data di database
                     if (arrDataSave.length > 0) {
