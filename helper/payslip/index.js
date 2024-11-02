@@ -444,13 +444,30 @@ class payslipQueries {
                                 include: [{ model: models['employee'], as: 'data_employee' }]
                             });
 
-                            if (checkData && checkData?.file) {
-                                fs.unlink(checkData.file.split(configEnv.base_url)[1], (err) => {
-                                    if (err) console.log('Error saat menghapus file:', err);
-                                });
-                                await checkData.update({ file: arrDataSave[b].file });
+                            if (checkData) {
+
+                                if (checkData?.file) {
+                                    fs.unlink(checkData?.file?.split(configEnv.base_url)[1], (err) => {
+                                        if (err) {
+                                            console.log('Error saat menghapus file:', err);
+                                            return;
+                                        }
+                                        console.log('hapus file success dan update success');
+                                    });
+                                }
+
+                                await checkData.update({
+                                    file: `${configEnv.base_url}public/payslip/payslip-${moment(new Date()).format('YYYYMMDD')}-${checkData?.data_employee?.employee_data?.name.replace(/\s/g, '').toLowerCase()}.pdf`
+                                })
                             } else {
-                                arrSortNoDuplicate.push(arrDataSave[b]);
+                                arrSortNoDuplicate.push({
+                                    id: nanoid(),
+                                    year: arrDataSave[b]?.year,
+                                    month: arrDataSave[b]?.month,
+                                    job_provider_id: arrDataSave[b]?.job_provider_id,
+                                    employee_id: arrDataSave[b]?.employee_id,
+                                    file: `${configEnv.base_url}public/payslip/payslip-${moment(new Date()).format('YYYYMMDD')}-${checkData?.data_employee?.employee_data?.name.replace(/\s/g, '').toLowerCase()}.pdf`
+                                })
                             }
                         }
 
