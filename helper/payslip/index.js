@@ -82,7 +82,13 @@ class payslipQueries {
                         maxConcurrency: 5, // Sesuaikan berdasarkan kemampuan server
                         puppeteerOptions: {
                             headless: true,
-                            args: ['--no-sandbox', '--disable-setuid-sandbox'],
+                            args: [
+                                '--no-sandbox',
+                                '--disable-setuid-sandbox',
+                                '--disable-gpu', // Disable GPU hardware acceleration
+                                '--disable-dev-shm-usage', // Overcome limited resource problems
+                                '--max-old-space-size=12288' // Set the maximum old space size for V8
+                            ],
                             protocolTimeout: 120000,
                             timeout: 120000
                         }
