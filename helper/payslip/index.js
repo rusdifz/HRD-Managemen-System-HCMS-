@@ -457,11 +457,18 @@ class payslipQueries {
                                     job_provider_id: arrDataSave[b]?.job_provider_id,
                                     employee_id: arrDataSave[b]?.employee_id,
                                 },
-                                include: [{ model: models['employee'], as: 'data_employee' }]
+                                include: [{
+                                    model: models['employee'], as: 'data_employee',
+                                    include: [
+                                        {
+                                            model: models['users'], as: 'employee_data',
+                                        },
+                                    ]
+                                }]
                             });
 
-                            if (checkData) {
 
+                            if (checkData) {
                                 if (checkData?.file) {
                                     fs.unlink(checkData?.file?.split(configEnv.base_url)[1], (err) => {
                                         if (err) {
