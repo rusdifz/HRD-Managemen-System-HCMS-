@@ -21,6 +21,7 @@ RUN npm install --omit=dev
 
 # Copy seluruh source code aplikasi
 COPY . .
+RUN mkdir public/assets
 
 # Expose port aplikasi
 EXPOSE 3000
