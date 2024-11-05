@@ -638,6 +638,118 @@ class employeeHelper {
         })
     }
 
+    static downloadDataEmployeeZip(data) {
+        return new Promise(async (resolve, reject) => {
+            try {
+
+                const whereClause = {
+                    is_active: 'active'
+                }
+
+                if (data?.queries?.job_provider_id) {
+                    whereClause.job_provider_id = data?.queries?.job_provider_id
+                }
+
+                // get list employee
+                const getEmployee = await employee.findAll({
+                    where: whereClause,
+                    include: [
+                        {
+                            model: users, as: 'employee_data',
+                            attributes: ['id', 'name']
+                        }
+                    ],
+                    attributes: ['id']
+                })
+
+                const getJobProvider = await job_provider.findByPk(data.job_provider_id, {
+                    attributes: ['name']
+                })
+
+
+
+                const nameProvider = `${moment(new Date()).format('YYYYMMDDhhmm')}`.toLowerCase();
+                if (getEmployee && getEmployee.length > 0) {
+
+                    const archive = archiver('zip', { zlib: { level: 9 } });
+                    const zipFilePath = path.join(__dirname, '../../public/zip', `${nameProvider}.zip`);
+
+                    const output = fs.createWriteStream(zipFilePath);
+
+                    // Event listener untuk menangani kesalahan saat menulis ke file zip
+                    output.on('error', err => {
+                        // throw err;
+                        return resolve({ error: true, result: { message: err } })
+                    });
+
+                    // // Mulai membuat file zip
+                    archive.pipe(output);
+                    for (let a = 0; a < getEmployee.length; a++) {
+
+                        const whereClauseTracking = {
+                            employee_id: getEmployee[a]?.dataValues?.id
+                        }
+
+                        if (data?.queries?.job_provider_id) {
+                            whereClauseTracking.job_provider_id = data?.queries?.job_provider_id
+                        }
+                        // get tracking document
+                        const getDocumentTracking = await document_tracking.findOne({
+                            where: whereClauseTracking,
+                            order: [['createdAt', 'desc']],
+                            attributes: ['batch_remuneration_id', 'file']
+                        })
+                        if (getDocumentTracking) {
+                            // get rrequest type 
+                            const getRequestType = await remuneration_detail.findOne({
+                                where: {
+                                    batch_remuneration_id: getDocumentTracking?.batch_remuneration_id,
+                                    employee_id: getEmployee[a]?.dataValues?.id
+                                },
+                                attributes: ['request_type']
+                            })
+
+                            if (getRequestType) {
+                                const fileName = `${getEmployee[a]?.dataValues?.employee_data.name}_${getRequestType?.request_type.split(' ').join('_').toLowerCase()}.pdf`
+                                const downloadFiles = await axios({
+                                    method: 'GET',
+                                    url: getDocumentTracking?.file,
+                                    responseType: 'stream'
+                                })
+
+                                if (!downloadFiles || !downloadFiles.data) {
+                                    throw new Error('Failed to download file');
+                                }
+                                // const filename = val.curriculum_vitae.substring(val.curriculum_vitae.lastIndexOf('/') + 1);
+                                const filename = fileName;
+                                archive.append(downloadFiles.data, { name: filename });
+                            }
+                        }
+
+                    }
+
+                    await archive.finalize();
+
+                    // Cek apakah file ada  
+                    fs.access(zipFilePath, fs.constants.F_OK, (err) => {
+                        if (err) {
+                            reject(new Error('File not found'));
+                        } else {
+                            resolve({ error: null, result: zipFilePath });
+                        }
+                    });
+
+                } else {
+                    resolve({ error: true, result: { message: "Belum Ada Karyawan Yang Terdaftar" } })
+                }
+
+            } catch (error) {
+                console.log(error)
+                reject(error)
+            }
+        })
+    }
+
     static downloadDocumentById(data) {
         return new Promise(async (resolve, reject) => {
             try {
