@@ -489,7 +489,7 @@ class payslipQueries {
                                     month: arrDataSave[b]?.month,
                                     job_provider_id: arrDataSave[b]?.job_provider_id,
                                     employee_id: arrDataSave[b]?.employee_id,
-                                    file: `${configEnv.base_url}public/payslip/payslip-${moment(new Date()).format('YYYYMMDD')}-${checkData?.data_employee?.employee_data?.name.replace(/\s/g, '').toLowerCase()}.pdf`
+                                    file: `${configEnv.base_url}public/payslip/payslip-${moment(new Date()).format('YYYYMMDD')}-${arrDataSave[b]?.employee_id.replace(/\s/g, '').toLowerCase()}.pdf`
                                 })
                             }
                         }

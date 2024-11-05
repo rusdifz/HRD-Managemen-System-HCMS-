@@ -82,6 +82,26 @@ module.exports = {
         }
     },
 
+    async downloadDataEmployeeZip(req, res) {
+        try {
+
+            // console.log(providerId);
+            // const providerId = "07PvJzorl86vpZmVMFKNG"
+            const { error, result } = await employeeHelper.downloadDataEmployeeZip({ queries: req?.query })
+            if (error) return res.status(400).json(result)
+            res.download(result, (err) => {
+                if (err) {
+                    console.error('Failed to download file:', err);
+                    res.status(500).send('Failed to download file');
+                }
+            });
+
+            // res.status(200).json(result)
+        } catch (error) {
+            res.status(400).json({ message: error?.message })
+        }
+    },
+
     async downloadDocumentById(req, res) {
         try {
             const { employee_id } = req.params
@@ -167,7 +187,7 @@ module.exports = {
             console.log(error);
             res.status(400).json({ message: error.message })
         }
-    }
+    },
 
 }
 
