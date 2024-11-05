@@ -406,7 +406,7 @@ class payslipQueries {
 
                          `; // bagian HTML Anda
 
-                        const filePath = path.join(__dirname, `../../public/payslip/payslip-${moment(new Date()).format('YYYYMMDD')}-${arrData[a].data_employee?.employee_data?.name.replace(/\s/g, '').toLowerCase()}.pdf`);
+                        const filePath = path.join(__dirname, `../../public/payslip/payslip-${moment(new Date()).format('YYYYMMDDmmss')}-${arrData[a].data_employee?.employee_data?.name.replace(/\s/g, '').toLowerCase()}.pdf`);
                         if (!fs.existsSync(path.join(__dirname, '../../public/payslip/'))) {
                             fs.mkdirSync(path.join(__dirname, '../../public/payslip'));
                         }
@@ -432,13 +432,13 @@ class payslipQueries {
                             month: data?.body?.month,
                             job_provider_id: arrData[a].data_product_digital?.id,
                             employee_id: arrData[a].data_employee?.id,
-                            file: `${configEnv.base_url}public/payslip/payslip-${moment(new Date()).format('YYYYMMDD')}-${arrData[a].data_employee?.employee_data?.name.replace(/\s/g, '').toLowerCase()}.pdf`
+                            file: `${configEnv.base_url}public/payslip/payslip-${moment(new Date()).format('YYYYMMDDmmss')}-${arrData[a].data_employee?.employee_data?.name.replace(/\s/g, '').toLowerCase()}.pdf`
                         });
 
                         // Pengiriman email menggunakan sendEmailHelper
                         const { error, message } = sendEmailHelper.emailPayslipSend({
                             email: arrData[a].data_employee?.employee_data?.email,
-                            urlFile: `${configEnv.base_url}public/payslip/payslip-${moment(new Date()).format('YYYYMMDD')}-${arrData[a].data_employee?.employee_data?.name.replace(/\s/g, '').toLowerCase()}.pdf`
+                            urlFile: `${configEnv.base_url}public/payslip/payslip-${moment(new Date()).format('YYYYMMDDmmss')}-${arrData[a].data_employee?.employee_data?.name.replace(/\s/g, '').toLowerCase()}.pdf`
                         });
                         if (error) return resolve({ error: true, result: message });
                     }
@@ -480,7 +480,7 @@ class payslipQueries {
                                 }
 
                                 await checkData.update({
-                                    file: `${configEnv.base_url}public/payslip/payslip-${moment(new Date()).format('YYYYMMDD')}-${checkData?.data_employee?.employee_data?.name.replace(/\s/g, '').toLowerCase()}.pdf`
+                                    file: `${configEnv.base_url}public/payslip/payslip-${moment(new Date()).format('YYYYMMDDmmss')}-${checkData?.data_employee?.employee_data?.name.replace(/\s/g, '').toLowerCase()}.pdf`
                                 })
                             } else {
                                 arrSortNoDuplicate.push({
@@ -489,7 +489,7 @@ class payslipQueries {
                                     month: arrDataSave[b]?.month,
                                     job_provider_id: arrDataSave[b]?.job_provider_id,
                                     employee_id: arrDataSave[b]?.employee_id,
-                                    file: `${configEnv.base_url}public/payslip/payslip-${moment(new Date()).format('YYYYMMDD')}-${arrDataSave[b]?.employee_id.replace(/\s/g, '').toLowerCase()}.pdf`
+                                    file: `${configEnv.base_url}public/payslip/payslip-${moment(new Date()).format('YYYYMMDDmmss')}-${arrDataSave[b]?.employee_id.replace(/\s/g, '').toLowerCase()}.pdf`
                                 })
                             }
                         }
@@ -508,7 +508,6 @@ class payslipQueries {
                 }
 
             } catch (error) {
-                console.log(error);
                 reject(error);
             }
         });
