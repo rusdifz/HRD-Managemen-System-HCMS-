@@ -108,8 +108,7 @@ jobs:
             # Run the new container
              docker run -d -it -p 3007:3000 \
              -v /root/asset-hcms-staging/public:/usr/src/app/public \
-             --name api-hcms-staging --memory="12g" docker.scalastaging.online/hcms-be-staging:${{ needs.build-and-push.outputs.dev_version }}
-            docker cp "/root/WhatsApp Image 2024-09-24 at 15.53.49.jpeg" api-hcms-staging:/public/assets/
+             --name api-hcms-staging docker.scalastaging.online/hcms-be-staging:${{ needs.build-and-push.outputs.dev_version }}
             # Cleanup old Docker images locally
             TAGS=$(docker images --filter=reference='docker.scalastaging.online/hcms-be-staging:*' --format "{{.Tag}}" | sort -rV)
             KEEP_TAGS=$(echo "$TAGS" | head -n 5)
