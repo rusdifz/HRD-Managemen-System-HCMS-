@@ -1,4 +1,4 @@
-const { sequelize, job_post, job_post_education, job_post_benefit, master_job_locations, master_job_specialists, master_job_levels, master_experiences, master_education, master_benefits, apply_job, job_provider, pretest_modul_used, pretest_modul_detail_used, job_post_reject } = require("../../models/index")
+const { sequelize, users, job_post, job_post_education, job_post_benefit, master_job_locations, master_job_specialists, master_job_levels, master_experiences, master_education, master_benefits, apply_job, job_provider, pretest_modul_used, pretest_modul_detail_used, job_post_reject } = require("../../models/index")
 const { nanoid } = require('nanoid');
 const moment = require('moment')
 const masterJobPostHelper = require('../master_data/job_post')
@@ -76,7 +76,158 @@ class jobPostHelper {
                 resolve({ error: null, result: { message: 'success', data: getAll } })
 
             } catch (error) {
-                console.log(error);
+                reject(error)
+            }
+        })
+    }
+    static getAllJobFromWebProfile(data) {
+        return new Promise(async (resolve, reject) => {
+            try {
+
+                const page = data.params?.paginate;
+                const perPage = 10;
+                // const monthNumber = parseInt(data?.params?.month, 10);
+                // const yearNumber = parseInt(data?.params?.year, 10);
+                const whereClause = {
+                    status_approve: "Approved",
+                    status_active: "Active",
+                    // [Op.and]: [
+                    //     Sequelize.where(Sequelize.fn('YEAR', Sequelize.col('job_post.createdAt')), yearNumber),
+                    //     Sequelize.where(Sequelize.fn('MONTH', Sequelize.col('job_post.createdAt')), monthNumber)
+                    // ]
+                }
+                if (data?.params?.keys) {
+                    whereClause.job_title = { [Op.like]: `%${data?.params?.keys}%` }
+                }
+                if (data?.params?.workplace_type) {
+                    whereClause.workplace_type = data?.params?.workplace_type
+                }
+                if (data?.params?.job_type) {
+                    whereClause.job_type = data?.params?.job_type
+                }
+                if (data?.params?.experience_id) {
+                    whereClause.experience_id = data?.params?.experience_id
+                }
+
+                if (data?.params?.salary) {
+                    whereClause.start_from_salary = { [Op.like]: `${data?.params?.salary}` }
+                }
+
+
+                const getAll = await job_post.findAll({
+                    where: whereClause,
+                    include: [
+                        {
+                            model: job_provider, as: 'data_job_provider',
+                            attributes: ['id', 'name']
+                        },
+                        {
+                            model: master_job_levels, as: 'data_job_level',
+                            attributes: ['id', 'job_level_name']
+                        },
+                        {
+                            model: master_job_specialists, as: 'data_job_specialist',
+                            attributes: ['id', 'job_specialist_name']
+                        },
+                        {
+                            model: master_job_locations, as: 'data_job_location',
+                            attributes: ['id', 'job_location_name']
+                        },
+                        {
+                            model: master_experiences, as: 'data_experience',
+                            attributes: ['id', 'experience_name']
+                        },
+                        {
+                            model: job_post_education, as: 'data_education',
+                            include: [
+                                {
+                                    model: master_education, as: 'detail_education',
+                                    attributes: ['id', 'education_name']
+                                }
+                            ],
+                            attributes: ['id']
+                        },
+                        {
+                            model: job_post_benefit, as: 'data_benefit',
+                            include: [
+                                {
+                                    model: master_benefits, as: 'detail_benefit',
+                                    attributes: ['id', 'benefit_name']
+                                }
+                            ],
+                            attributes: ['id']
+                        },
+                    ],
+                    limit: perPage,
+                    offset: (page - 1) * perPage,
+                    attributes: ['id', 'job_title', 'job_type', 'start_date', 'end_date', 'job_level_id', 'number_of_candidates', 'workplace_type', 'start_from_salary', 'end_from_salary', 'description', 'start_post', 'closed_post', 'status_approve', 'drafting'],
+                    order: [['start_post', data?.params?.sort]],
+                })
+
+                if (!getAll) {
+                    return resolve({ error: true, result: 'data tidak ditemukan' })
+                }
+
+
+                let arrData = []
+                getAll.forEach(async (value) => {
+
+                    // get first users job provider 
+                    const getUsers = await users.findOne({
+                        where: {
+                            job_provider_id: value?.data_job_provider?.id,
+                            role: 'jobprovider',
+                        }
+                    })
+
+                    arrData.push({
+                        id: value?.id,
+                        photo: getUsers?.photo || null,
+                        title: value?.data_job_specialist?.job_specialist_name + ' - ' + value?.data_job_level?.job_level_name,
+                        company: value?.data_job_provider?.name,
+                        salary: Number(value?.start_from_salary) + ' - ' + Number(value?.end_from_salary),
+                        direct: `https://hcms.productscala.online/job/share/${value?.id}`
+                    })
+
+                });
+
+                // get master expirience
+                const getExperience = await master_experiences.findAll({
+                    where: {
+                        status: 'Active'
+                    },
+                    attributes: ['id', 'experience_name'],
+                    order: [['id', 'asc']]
+                })
+
+                const countAllRows = await job_post.count({
+                    where: whereClause
+                })
+
+                // resolve({ error: null, result: { message: 'success', data: arrData } })
+                const count = countAllRows / perPage
+                let paginate = []
+                for (let i = 0; i < count; i++) {
+                    const element = i + 1;
+                    paginate.push(element)
+
+                }
+                resolve({
+                    error: null, result: {
+                        message: 'success',
+                        data: {
+                            paginate: paginate,
+                            is_page: page,
+                            master_list: {
+                                experience_data: getExperience?.length > 0 ? getExperience : null
+                            },
+                            job_list: arrData
+                        }
+                    }
+                })
+
+            } catch (error) {
+                console.log(error)
                 reject(error)
             }
         })
