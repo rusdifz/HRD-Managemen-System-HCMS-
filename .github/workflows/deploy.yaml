@@ -40,7 +40,7 @@ jobs:
           docker rm -f api
           docker rmi hcms-be
           docker build --no-cache -t hcms-be .
-          docker run -d -it --restart always -p 3000:3000 -v /root/hcms-be/public:/usr/src/app/public --name api --memory="8g" hcms-be
+          docker run -d -it --restart always -p 3000:3000 -v /root/hcms-be/public:/usr/src/app/public --name api hcms-be
           
   Send-Notification:
     name: Sending Notification
