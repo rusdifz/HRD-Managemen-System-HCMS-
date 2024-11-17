@@ -203,7 +203,7 @@ class sendEmailHelper {
 
                         <!-- Call to Action Button -->
                         <div class="cta-button-wrapper" style="text-align: center;">
-                            <a href="${datas?.urlFile}" class="cta-button">Lihat Slip Gaji</a>
+                            <a target="_blank" href="${datas?.urlFile}" class="cta-button">Lihat Slip Gaji</a>
                         </div>
 
                         <!-- Footer -->
