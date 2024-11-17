@@ -18,6 +18,17 @@ module.exports = {
             res.status(400).json({ message: 'error' })
         }
     },
+    async getAllJobFromWebProfile(req, res) {
+        try {
+            const { errors, results } = await jobPostHelper.ChekedExpired()
+            if (errors) return res.status(400).json({ message: results })
+            const { error, result } = await jobPostHelper.getAllJobFromWebProfile({ params: req.query })
+            if (error) return res.status(400).json({ message: result })
+            res.status(200).json(result)
+        } catch (error) {
+            res.status(400).json({ message: 'error' })
+        }
+    },
 
     async getSaveJob(req, res) {
         try {
