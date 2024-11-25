@@ -114,13 +114,11 @@ class payslipQueries {
                     ],
                 })
 
-                console.log()
-
                 if (!getEmployeeData) return resolve({ error: true, result: { message: 'employee belum terdaftar' } })
 
                 const whereClause = {
                     employee_id: getEmployeeData?.id,
-                    product_digital_id: getEmployeeData?.job_provider_data?.id
+                    product_digital_id: getEmployeeData?.job_provider_id
                 }
 
                 if (data?.queries?.year) {
@@ -131,13 +129,17 @@ class payslipQueries {
                     whereClause.bulan = data?.queries?.month
                 }
 
+
+
                 const getData = await models['m_d_merge_all_ta'].findAll({
                     where: whereClause,
                     limit: perPage,
                     offset: (page - 1) * perPage,
-                    order: [['year', 'desc']],
-                    attributes: ['id', 'tahun', 'bulan']
+                    order: [['tahun', 'desc']],
+                    // attributes: ['id', 'tahun', 'bulan']
                 })
+
+
 
                 if (!getData) return resolve({ error: true, result: { message: 'error get list' } })
 
@@ -155,7 +157,7 @@ class payslipQueries {
 
 
 
-                const countRows = await models['payslip_history'].count({
+                const countRows = await models['m_d_merge_all_ta'].count({
                     where: whereClause,
                 })
 
@@ -180,6 +182,7 @@ class payslipQueries {
                     }
                 })
             } catch (error) {
+                console.log(error)
                 reject(error)
             }
         })
