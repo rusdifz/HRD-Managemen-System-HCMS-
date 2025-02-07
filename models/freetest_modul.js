@@ -22,6 +22,7 @@ module.exports = (sequelize, DataTypes) => {
       type: DataTypes.ENUM('Active', 'Unactive'),
     },
     deletedAt: DataTypes.DATE,
+    job_specialist_id: DataTypes.INTEGER,
 
   }, {
     sequelize,

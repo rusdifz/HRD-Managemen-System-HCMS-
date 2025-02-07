@@ -27,6 +27,10 @@ module.exports = {
       updatedAt: {
         allowNull: false,
         type: Sequelize.DATE
+      },
+      job_specialist_id: {
+        allowNull: false,
+        type: Sequelize.DATE
       }
     });
   },

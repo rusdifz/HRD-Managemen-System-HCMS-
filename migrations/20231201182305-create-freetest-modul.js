@@ -32,7 +32,11 @@ module.exports = {
       },
       deletedAt: {
         type: Sequelize.DATE
-      }
+      },
+      job_specialist_id: {
+        type: Sequelize.INTEGER
+      },
+
     });
   },
   async down(queryInterface, Sequelize) {

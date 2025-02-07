@@ -1,5 +1,8 @@
+const Validator = require("fastest-validator");
+const validates = new Validator();
 const { sequelize, job_seeker, experience_job_seeker, education_job_seeker, certificate_job_seeker, document_job_seeker, job_provider, users, user_access, employee, master_job_levels, master_job_specialists } = require("../../models/index")
 const { nanoid } = require('nanoid');
+const { v4: uuidv4 } = require('uuid');
 const sha256 = require('sha256');
 const moment = require('moment')
 const path = require('path');
@@ -474,59 +477,8 @@ class authHelper {
             try {
 
                 let test
-                let dataUserLogin
+
                 let checkLogin
-                // switch (data.role) {
-                //     case 'jobprovider':
-                //         console.log('jobprovider');
-                //         const chechEmailProvider = await users.findOne({
-                //             where: {
-                //                 email: data?.body?.email
-                //             }
-                //         })
-                //         if (!chechEmailProvider) {
-                //             return resolve({ result: 'email/password salah', error: true })
-                //         }
-                //         const checkPasswordProvider = (sha256(data.body.password) === chechEmailProvider.password) ? true : false
-                //         if (!checkPasswordProvider) {
-                //             return resolve({ result: 'email/password salah', error: true })
-                //         }
-                //         checkLogin = checkPasswordProvider
-                //         dataUserLogin = {
-                //             userid: chechEmailProvider.id,
-                //             fullname: chechEmailProvider.name,
-                //             email: chechEmailProvider.email,
-                //             role: chechEmailProvider.role
-
-                //         }
-                //         break;
-                //     case 'jobseeker':
-                //         console.log('jobseeker');
-                //         const chechEmail = await users.findOne({
-                //             where: {
-                //                 email: data?.body?.email
-                //             }
-                //         })
-                //         if (!chechEmail) {
-                //             return resolve({ result: 'email/password salah', error: true })
-                //         }
-                //         const checkPassword = (sha256(data.body.password) === chechEmail.password) ? true : false
-                //         if (!checkPassword) {
-                //             return resolve({ result: 'email/password salah', error: true })
-                //         }
-                //         checkLogin = checkPassword
-                //         dataUserLogin = {
-                //             userid: chechEmail.id,
-                //             fullname: chechEmail.fullname,
-                //             email: chechEmail.email,
-                //             role: chechEmail.role,
-
-                //         }
-                //         break;
-                //     default:
-
-                //     // menampikan hasil query yang di pilih
-                // }
                 const chechEmailProvider = await users.findOne({
                     where: {
                         email: data?.body?.email
@@ -539,10 +491,17 @@ class authHelper {
                 if (!checkPasswordProvider) {
                     return resolve({ result: 'email/password salah', error: true })
                 }
-                let provider = "null"
-                let userAccess = null
+
+                const dataUserLogin = {
+                    userid: chechEmailProvider.id,
+                    fullname: chechEmailProvider.name,
+                    email: chechEmailProvider.email,
+                    role: chechEmailProvider.role,
+
+                }
+
                 if (chechEmailProvider.job_provider_id) {
-                    provider = chechEmailProvider.job_provider_id
+                    dataUserLogin.providerId = chechEmailProvider.job_provider_id
 
                     // get accessuser 
                     const getAccessUser = await user_access.findOne({
@@ -551,23 +510,19 @@ class authHelper {
                         },
                         attributes: ['inbox', 'remuneration']
                     })
-                    userAccess = {
+                    dataUserLogin.userAccess = {
                         inbox: getAccessUser?.inbox,
                         remuneration: getAccessUser?.remuneration,
                     }
 
+                } else if (chechEmailProvider?.mitra_id) {
+                    dataUserLogin.mitra_id = chechEmailProvider.mitra_id
                 }
+
+
 
                 checkLogin = checkPasswordProvider
-                dataUserLogin = {
-                    userid: chechEmailProvider.id,
-                    fullname: chechEmailProvider.name,
-                    email: chechEmailProvider.email,
-                    role: chechEmailProvider.role,
-                    providerId: provider,
-                    user_access: userAccess
 
-                }
 
                 if (checkPasswordProvider) {
                     const userId = dataUserLogin.userid
@@ -576,8 +531,9 @@ class authHelper {
                     const roleUser = dataUserLogin.role
                     const providerId = dataUserLogin.providerId
                     const userAccess = dataUserLogin.user_access
+                    const mitraId = dataUserLogin.mitraId
 
-                    const accessTokenUser = await jwt.sign({ userId, emailUser, fullnameUser, roleUser, providerId: providerId, userAccess: userAccess }, configEnv.SECRET)
+                    const accessTokenUser = await jwt.sign({ userId, emailUser, fullnameUser, roleUser, providerId: providerId, userAccess: userAccess, mitraId: mitraId }, configEnv.SECRET)
 
 
                     return resolve({
@@ -804,6 +760,378 @@ class authHelper {
                 })
 
                 resolve({ error: null, result: { message: 'success' } })
+            } catch (error) {
+                reject(error)
+            }
+        })
+    }
+
+    static registrationManualTalent(data) {
+        return new Promise(async (resolve, reject) => {
+            try {
+
+                const schema = {
+                    fullname: "string",
+                    gender: "string",
+                    place_birth: "string",
+                    date_birth: "string",
+                    email: "email",
+                    linkedin: "string",
+                    handphone: "string",
+                    residential_address: "string",
+                    address_on_identity_card: "string",
+                    marital_status: "string",
+                    identity_number: "string",
+                    work_position: "string",
+                    // salary_exspectation: "string",
+                    emergency_number: "string",
+                    emergency_name: "string",
+                    emergency_status: "string",
+                }
+                const checkValidate = validates.validate(data.body, schema)
+                // required cv
+                if (data?.files?.curriculum_vitae?.length < 1) return resolve({ error: true, result: { message: 'curriculum vitae is required' } })
+                // required photo
+                if (data?.files?.photo?.length < 1) return resolve({ error: true, result: { message: 'photo is required' } })
+
+                let passwordGenerate = "";
+                const charset = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+                for (let i = 0; i < 8; i++) {
+                    const randomIndex = Math.floor(Math.random() * charset.length);
+                    passwordGenerate += charset.charAt(randomIndex);
+                }
+
+
+                const payloadSend = {
+                    name: data.body.fullname,
+                    email: data.body.email,
+                    password: sha256(passwordGenerate),
+                    role: 'jobseeker',
+                    photo: data.files.photo ? configEnv.base_url + data.files.photo?.[0].path : null,
+                    mitra_id: data?.decoded?.mitraId
+                }
+
+                // create to users
+                const saveUsers = await users.create(payloadSend)
+                if (!saveUsers) {
+                    return resolve({ result: 'tambah data gagal', error: true })
+                }
+
+                // validasi harus ada 1 pendidikan
+                if (!data?.body?.institute_name && data?.body?.institute_name?.length < 1) return resolve({ error: true, result: { message: 'harap masukan pendidikan minimal 1 pendidikan terakhir' } })
+
+                const payload = {
+                    id: uuidv4(),
+                    user_id: saveUsers?.id,
+                    gender: data.body.gender,
+                    place_birth: data.body.place_birth,
+                    date_birth: moment(data?.body?.date_birth).format('YYYY-MM-DD h:mm:ss'),
+                    linkedin: data.body.linkedin,
+                    handphone: data.body.handphone,
+                    residential_address: data.body.residential_address,
+                    address_on_identity_card: data.body.address_on_identity_card,
+                    marital_status: data.body.marital_status,
+                    identity_number: data.body.identity_number,
+                    npwp_number: data.body.npwp_number,
+                    bpjskes: data.body.bpjskes,
+                    bpjstik: data.body.bpjstik,
+                    bank_account_number: data.body.bank_account_number,
+                    bank_account_name: data.body.bank_account_name,
+                    bank_name: data.body.bank_name,
+                    emergency_number: data.body.emergency_number,
+                    emergency_name: data.body.emergency_name,
+                    emergency_status: data.body.emergency_status,
+                    scope: data.body.scope,
+                    work_position: data.body.work_position,
+                    salary_exspectation: data.body.salary_exspectation,
+                    bootcamp: data?.body?.bootcamp || null,
+                }
+
+
+
+                // save to table job_seeker
+                const saveJobSeeker = await job_seeker.create(payload)
+                if (!saveJobSeeker) {
+                    return resolve({ result: 'tambah data gagal', error: true })
+                }
+
+
+                // // add experience
+                if (data?.body?.department && data?.body?.department?.length > 0) {
+                    let arrPayloadDepartemen = []
+                    for (let i = 0; i < data?.body?.department?.length; i++) {
+                        arrPayloadDepartemen.push({
+                            id: uuidv4(),
+                            job_seeker_id: saveUsers?.id,
+                            department: data?.body?.department[i],
+                            company_name: data?.body?.company_name[i],
+                            employment_contract: data?.body?.employment_contract[i],
+                            start_working: data?.body?.start_working?.[i] ? moment(data?.body?.start_working?.[i]).format('YYYY-MM-DD h:mm:ss') : null,
+                            end_working: data?.body?.end_working?.[i] ? moment(data?.body?.end_working?.[i]).format('YYYY-MM-DD h:mm:ss') : null,
+                            location: data?.body?.location[i]
+                        })
+                    }
+
+                    await experience_job_seeker.bulkCreate(arrPayloadDepartemen, {
+                        validate: true,
+                        individualHooks: true
+                    });
+                }
+
+                // add education
+                if (data?.body?.institute_name && data?.body?.institute_name?.length > 0) {
+                    let arrPayloadEducation = []
+                    for (let i = 0; i < data?.body?.institute_name?.length; i++) {
+                        arrPayloadEducation.push({
+                            id: uuidv4(),
+                            job_seeker_id: saveUsers?.id,
+                            institute_name: data?.body?.institute_name[i],
+                            degree: data?.body?.degree[i],
+                            education_program: data?.body?.education_program[i],
+                            start_study: data?.body?.start_study?.[i] ? moment(data?.body?.start_study?.[i]).format('YYYY-MM-DD h:mm:ss') : null,
+                            end_study: data?.body?.end_study?.[i] ? moment(data?.body?.end_study?.[i]).format('YYYY-MM-DD h:mm:ss') : null,
+                            ipk: data?.body?.ipk[i]
+                        })
+                    }
+
+                    await education_job_seeker.bulkCreate(arrPayloadEducation, {
+                        validate: true,
+                        individualHooks: true
+                    });
+                }
+
+                // // add certificate 
+                if (data?.body?.certificate_name && data?.body?.certificate_name?.length > 0) {
+
+                    let arrPayloadCetificate = []
+
+                    for (let i = 0; i < data?.body?.certificate_name?.length; i++) {
+                        arrPayloadCetificate.push({
+                            id: uuidv4(),
+                            job_seeker_id: saveUsers?.id,
+                            certificate_name: data?.body?.certificate_name[i],
+                            organizer: data?.body?.organizer[i],
+                            scores: data?.body?.scores[i] ? data?.body?.scores[i] : null,
+                            certificate_year: data?.body?.certificate_year[i],
+                        })
+
+                    }
+
+                    await certificate_job_seeker.bulkCreate(arrPayloadCetificate, {
+                        validate: true,
+                        individualHooks: true
+                    });
+                }
+
+                // add document
+                if (data?.files) {
+                    const payloadDocument = {
+                        id: uuidv4(),
+                        job_seeker_id: saveUsers?.id,
+                        curriculum_vitae: data.files.curriculum_vitae ? configEnv.base_url + data.files.curriculum_vitae?.[0].path : null,
+                        photo: data.files.photo ? configEnv.base_url + data.files.photo?.[0].path : null,
+                        ktp: data.files.ktp ? configEnv.base_url + data.files.ktp?.[0].path : null,
+                        kk: data.files.kk ? configEnv.base_url + data.files.kk?.[0].path : null,
+                        npwp: data.files.npwp ? configEnv.base_url + data.files.npwp?.[0].path : null,
+                        bpjs: data.files.bpjs ? configEnv.base_url + data.files.bpjs?.[0].path : null,
+                    }
+
+
+                    await document_job_seeker.create(payloadDocument)
+                }
+
+                // sent email
+                const { error, message } = sendEmailHelper.emailSend({ email: data.body.email, name: data.body.fullname, password: passwordGenerate })
+                if (error) {
+                    return resolve({ error: true, result: message })
+                }
+
+                return resolve({ error: null, result: { message: 'success' } })
+
+
+            } catch (error) {
+                reject(error)
+            }
+        })
+    }
+
+    static registrationTalent(data) {
+        return new Promise(async (resolve, reject) => {
+            try {
+
+                const schema = {
+                    fullname: "string",
+                    gender: "string",
+                    place_birth: "string",
+                    date_birth: "string",
+                    email: "email",
+                    linkedin: "string",
+                    handphone: "string",
+                    residential_address: "string",
+                    address_on_identity_card: "string",
+                    marital_status: "string",
+                    identity_number: "string",
+                    work_position: "string",
+                    password: "string",
+                    emergency_number: "string",
+                    emergency_name: "string",
+                    emergency_status: "string",
+                }
+                const checkValidate = validates.validate(data.body, schema)
+
+                // check password 
+                if (req?.body?.confirm_password !== req?.body?.password) return res.status(400).json({ message: 'password dan confirm_password tidak sama' })
+
+                // required cv
+                if (data?.files?.curriculum_vitae?.length < 1) return resolve({ error: true, result: { message: 'curriculum vitae is required' } })
+                // required photo
+                if (data?.files?.photo?.length < 1) return resolve({ error: true, result: { message: 'photo is required' } })
+
+
+
+
+                const payloadSend = {
+                    name: data.body.fullname,
+                    email: data.body.email,
+                    password: sha256(data?.body?.password),
+                    role: 'jobseeker',
+                    photo: data.files.photo ? configEnv.base_url + data.files.photo?.[0].path : null,
+                    mitra_id: data?.decoded?.mitraId
+                }
+
+                // create to users
+                const saveUsers = await users.create(payloadSend)
+                if (!saveUsers) {
+                    return resolve({ result: 'tambah data gagal', error: true })
+                }
+
+                // validasi harus ada 1 pendidikan
+                if (!data?.body?.institute_name && data?.body?.institute_name?.length < 1) return resolve({ error: true, result: { message: 'harap masukan pendidikan minimal 1 pendidikan terakhir' } })
+
+                const payload = {
+                    id: uuidv4(),
+                    user_id: saveUsers?.id,
+                    gender: data.body.gender,
+                    place_birth: data.body.place_birth,
+                    date_birth: moment(data?.body?.date_birth).format('YYYY-MM-DD h:mm:ss'),
+                    linkedin: data.body.linkedin,
+                    handphone: data.body.handphone,
+                    residential_address: data.body.residential_address,
+                    address_on_identity_card: data.body.address_on_identity_card,
+                    marital_status: data.body.marital_status,
+                    identity_number: data.body.identity_number,
+                    npwp_number: data.body.npwp_number,
+                    bpjskes: data.body.bpjskes,
+                    bpjstik: data.body.bpjstik,
+                    bank_account_number: data.body.bank_account_number,
+                    bank_account_name: data.body.bank_account_name,
+                    bank_name: data.body.bank_name,
+                    emergency_number: data.body.emergency_number,
+                    emergency_name: data.body.emergency_name,
+                    emergency_status: data.body.emergency_status,
+                    scope: data.body.scope,
+                    work_position: data.body.work_position,
+                    salary_exspectation: data.body.salary_exspectation,
+                    bootcamp: data?.body?.bootcamp || null,
+                }
+
+
+
+                // save to table job_seeker
+                const saveJobSeeker = await job_seeker.create(payload)
+                if (!saveJobSeeker) {
+                    return resolve({ result: 'tambah data gagal', error: true })
+                }
+
+
+                // // add experience
+                if (data?.body?.department && data?.body?.department?.length > 0) {
+                    let arrPayloadDepartemen = []
+                    for (let i = 0; i < data?.body?.department?.length; i++) {
+                        arrPayloadDepartemen.push({
+                            id: uuidv4(),
+                            job_seeker_id: saveUsers?.id,
+                            department: data?.body?.department[i],
+                            company_name: data?.body?.company_name[i],
+                            employment_contract: data?.body?.employment_contract[i],
+                            start_working: data?.body?.start_working?.[i] ? moment(data?.body?.start_working?.[i]).format('YYYY-MM-DD h:mm:ss') : null,
+                            end_working: data?.body?.end_working?.[i] ? moment(data?.body?.end_working?.[i]).format('YYYY-MM-DD h:mm:ss') : null,
+                            location: data?.body?.location[i]
+                        })
+                    }
+
+                    await experience_job_seeker.bulkCreate(arrPayloadDepartemen, {
+                        validate: true,
+                        individualHooks: true
+                    });
+                }
+
+                // add education
+                if (data?.body?.institute_name && data?.body?.institute_name?.length > 0) {
+                    let arrPayloadEducation = []
+                    for (let i = 0; i < data?.body?.institute_name?.length; i++) {
+                        arrPayloadEducation.push({
+                            id: uuidv4(),
+                            job_seeker_id: saveUsers?.id,
+                            institute_name: data?.body?.institute_name[i],
+                            degree: data?.body?.degree[i],
+                            education_program: data?.body?.education_program[i],
+                            start_study: data?.body?.start_study?.[i] ? moment(data?.body?.start_study?.[i]).format('YYYY-MM-DD h:mm:ss') : null,
+                            end_study: data?.body?.end_study?.[i] ? moment(data?.body?.end_study?.[i]).format('YYYY-MM-DD h:mm:ss') : null,
+                            ipk: data?.body?.ipk[i]
+                        })
+                    }
+
+                    await education_job_seeker.bulkCreate(arrPayloadEducation, {
+                        validate: true,
+                        individualHooks: true
+                    });
+                }
+
+                // // add certificate 
+                if (data?.body?.certificate_name && data?.body?.certificate_name?.length > 0) {
+
+                    let arrPayloadCetificate = []
+
+                    for (let i = 0; i < data?.body?.certificate_name?.length; i++) {
+                        arrPayloadCetificate.push({
+                            id: uuidv4(),
+                            job_seeker_id: saveUsers?.id,
+                            certificate_name: data?.body?.certificate_name[i],
+                            organizer: data?.body?.organizer[i],
+                            scores: data?.body?.scores[i] ? data?.body?.scores[i] : null,
+                            certificate_year: data?.body?.certificate_year[i],
+                        })
+
+                    }
+
+                    await certificate_job_seeker.bulkCreate(arrPayloadCetificate, {
+                        validate: true,
+                        individualHooks: true
+                    });
+                }
+
+                // add document
+                if (data?.files) {
+                    const payloadDocument = {
+                        id: uuidv4(),
+                        job_seeker_id: saveUsers?.id,
+                        curriculum_vitae: data.files.curriculum_vitae ? configEnv.base_url + data.files.curriculum_vitae?.[0].path : null,
+                        photo: data.files.photo ? configEnv.base_url + data.files.photo?.[0].path : null,
+                        ktp: data.files.ktp ? configEnv.base_url + data.files.ktp?.[0].path : null,
+                        kk: data.files.kk ? configEnv.base_url + data.files.kk?.[0].path : null,
+                        npwp: data.files.npwp ? configEnv.base_url + data.files.npwp?.[0].path : null,
+                        bpjs: data.files.bpjs ? configEnv.base_url + data.files.bpjs?.[0].path : null,
+                    }
+
+
+                    await document_job_seeker.create(payloadDocument)
+                }
+
+
+                return resolve({ error: null, result: { message: 'success' } })
+
+
             } catch (error) {
                 reject(error)
             }
