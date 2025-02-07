@@ -1,7 +1,7 @@
 const { sequelize, job_seeker, job_provider, users, document_job_seeker, employee, master_job_levels, master_job_specialists } = require("../../models/index")
 const authHelper = require('../../helper/auth')
-const Validator = require("fastest-validator");
 const masterJobPostHelper = require('../../helper/master_data/job_post')
+const Validator = require("fastest-validator");
 const validates = new Validator();
 module.exports = {
 
@@ -325,6 +325,32 @@ module.exports = {
             res.status(200).json({ message: 'success', data: result })
         } catch (error) {
             res.status(400).json({ message: error.message })
+        }
+    },
+
+    async registrationManualTalent(req, res) {
+        try {
+
+            const { result, error } = await authHelper.registrationManualTalent({ body: req?.body, files: req?.files, decoded: req?.decoded })
+            if (error) return resolve({ error: true, result: result })
+
+            return res.status(200).json(result)
+
+        } catch (error) {
+            res.status(400).json({ message: error?.message })
+        }
+    },
+
+    async registrationTalent(req, res) {
+        try {
+
+            const { result, error } = await authHelper.registrationTalent({ body: req?.body, files: req?.files, decoded: req?.decoded })
+            if (error) return resolve({ error: true, result: result })
+
+            return res.status(200).json(result)
+
+        } catch (error) {
+            res.status(400).json({ message: error?.message })
         }
     }
 }

@@ -49,9 +49,13 @@ const isJobSeeker = VerifyToken('jobseeker');
 // Middleware untuk role "jobprovider"
 const isJobProvider = VerifyToken('jobprovider');
 
+// Middleware untuk role "mitra"
+const isMitra = VerifyToken('mitra');
+
 module.exports = {
     VerifyToken,
     isJobSeeker,
     isJobProvider,
-    VerifyTokenGuest
+    VerifyTokenGuest,
+    isMitra
 };

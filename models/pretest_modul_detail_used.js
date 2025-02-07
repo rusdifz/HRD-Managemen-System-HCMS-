@@ -17,7 +17,8 @@ module.exports = (sequelize, DataTypes) => {
     job_post_id: DataTypes.STRING,
     job_provider_id: DataTypes.STRING,
     category_id: DataTypes.STRING,
-    pretest_modul_detail: DataTypes.STRING
+    pretest_modul_detail: DataTypes.STRING,
+    job_specialist_id: DataTypes.INTEGER,
   }, {
     sequelize,
     modelName: 'pretest_modul_detail_used',

@@ -22,7 +22,7 @@ module.exports = (sequelize, DataTypes) => {
   employee.init({
     registration_number_employees: DataTypes.STRING,
     job_provider_id: DataTypes.STRING,
-    job_seeker_id: DataTypes.INTEGER,
+    job_seeker_id: DataTypes.BIGINT,
     job_level_id: DataTypes.INTEGER,
     job_specialist_id: DataTypes.INTEGER,
     employee_type: DataTypes.STRING,
