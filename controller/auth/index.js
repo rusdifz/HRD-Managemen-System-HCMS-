@@ -345,12 +345,34 @@ module.exports = {
         try {
 
             const { result, error } = await authHelper.registrationTalent({ body: req?.body, files: req?.files, decoded: req?.decoded })
-            if (error) return resolve({ error: true, result: result })
+            if (error) return res.status(400).json(result)
 
             return res.status(200).json(result)
 
         } catch (error) {
             res.status(400).json({ message: error?.message })
+        }
+    },
+
+    async registrationTalentDownloadTemplate(req, res) {
+        try {
+            const { error, result } = await authHelper.registrationTalentDownloadTemplate()
+            if (error) return res.status(400).json(result)
+            res.setHeader('Content-Disposition', 'attachment; filename=template_talent.xlsx');
+            res.type('application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+            res.send(result)
+        } catch (error) {
+            res.status(400).json({ message: error.message })
+        }
+    },
+    async registrationTalentUploadTemplate(req, res) {
+        try {
+            const { result, error } = await authHelper.registrationTalentUploadTemplate({ files: req?.files, decoded: req?.decoded })
+            if (error) return res.status(400).json(result)
+
+            return res.status(200).json(result)
+        } catch (error) {
+            res.status(400).json({ message: error.message })
         }
     }
 }
