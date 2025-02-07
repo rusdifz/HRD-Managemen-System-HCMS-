@@ -1673,7 +1673,7 @@ class remunerationHelper {
 
 
 
-                const nameProvider = `${getJobProvider.name.replace(/[.,\s]/g, '')}_${moment(new Date()).format('YYYYMMDD')}`.toLowerCase();
+                const nameProvider = `${getJobProvider.name.replace(/[.,\s]/g, '')}_${moment(new Date()).format('YYMMDD')}`.toLowerCase();
                 // Membuat lembar kerja Excel dari data
                 const worksheet = XLSX.utils.aoa_to_sheet(valColumn);
                 const workshee2 = XLSX.utils.aoa_to_sheet(dataSheet2);

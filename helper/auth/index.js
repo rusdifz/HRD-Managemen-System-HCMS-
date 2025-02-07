@@ -5,8 +5,8 @@ const { nanoid } = require('nanoid');
 const { v4: uuidv4 } = require('uuid');
 const sha256 = require('sha256');
 const moment = require('moment')
-const path = require('path');
-const util = require('util');
+const XLSX = require('xlsx');
+const path = require('path')
 const fs = require('fs');
 const jwt = require('jsonwebtoken')
 const bcrypt = require('bcrypt')
@@ -1133,6 +1133,609 @@ class authHelper {
 
 
             } catch (error) {
+                reject(error)
+            }
+        })
+    }
+
+    static registrationTalentDownloadTemplate(data) {
+        return new Promise(async (resolve, reject) => {
+            try {
+                // header untuk lembar kerja pertama (bulanan)
+                var valColumn = [
+                    [
+                        'no',
+                        'nama',
+                        'tempat_lahir',
+                        'tanggal_lahir',
+                        'email',
+                        'url_linkedin',
+                        'nomor_hp',
+                        'nama_kontak_darurat',
+                        'hubungan_dengan_kontak_darurat',
+                        'nomor_kontak_darurat',
+                        'jenis_kelamin',
+                        'status_pernikahan',
+                        'alamat_domisili',
+                        'alamat_ktp',
+                        'nik_ktp',
+                        'npwp',
+                        'nomor_bpjs',
+                        'nomor_bpjstk',
+                        'nomor_rekening',
+                        'nama_rekening',
+                        'nama_bank',
+                        'spesialis_pekerjaan',
+                        'ekspetasi_gaji',
+                        'nama_perusahaan_pengalaman_1',
+                        'jenis_kontrak_pengalaman_1',
+                        'tanggal_masuk_pengalaman_1',
+                        'tanggal_keluar_pengalaman_1',
+                        'lokasi_kerja_pengalaman_1',
+                        'role_pengalaman_2',
+                        'nama_perusahaan_pengalaman_2',
+                        'jenis_kontrak_pengalaman_2',
+                        'tanggal_masuk_pengalaman_2',
+                        'tanggal_keluar_pengalaman_2',
+                        'lokasi_kerja_pengalaman_2',
+                        'role_pengalaman_3',
+                        'nama_perusahaan_pengalaman_3',
+                        'jenis_kontrak_pengalaman_3',
+                        'tanggal_masuk_pengalaman_3',
+                        'tanggal_keluar_pengalaman_3',
+                        'lokasi_kerja_pengalaman_3',
+                        'role_pengalaman_4',
+                        'nama_perusahaan_pengalaman_4',
+                        'jenis_kontrak_pengalaman_4',
+                        'tanggal_masuk_pengalaman_4',
+                        'tanggal_keluar_pengalaman_4',
+                        'lokasi_kerja_pengalaman_4',
+                        'role_pengalaman_5',
+                        'nama_perusahaan_pengalaman_5',
+                        'jenis_kontrak_pengalaman_5',
+                        'tanggal_masuk_pengalaman_5',
+                        'tanggal_keluar_pengalaman_5',
+                        'lokasi_kerja_pengalaman_5',
+                        'nama_institusi_pendidikan_1',
+                        'jenjang_pendidikan_1',
+                        'jurusan_pendidikan_1',
+                        'tanggal_masuk_pendidikan_1',
+                        'tanggal_keluar_pendidikan_1',
+                        'nilai_pendidikan_1',
+                        'jenjang_pendidikan_2',
+                        'jurusan_pendidikan_2',
+                        'tanggal_masuk_pendidikan_2',
+                        'tanggal_keluar_pendidikan_2',
+                        'nilai_pendidikan_2',
+                        'jenjang_pendidikan_3',
+                        'jurusan_pendidikan_3',
+                        'tanggal_masuk_pendidikan_3',
+                        'tanggal_keluar_pendidikan_3',
+                        'nilai_pendidikan_3',
+                        'nama_sertifikat_1',
+                        'lembaga_sertifikat_1',
+                        'nilai_sertifikat_1',
+                        'tahun_sertifikat_1',
+                        'nama_sertifikat_2',
+                        'lembaga_sertifikat_2',
+                        'nilai_sertifikat_2',
+                        'tahun_sertifikat_2',
+                        'nama_sertifikat_3',
+                        'lembaga_sertifikat_3',
+                        'nilai_sertifikat_3',
+                        'tahun_sertifikat_3',
+                        'nama_sertifikat_4',
+                        'lembaga_sertifikat_4',
+                        'nilai_sertifikat_4',
+                        'tahun_sertifikat_4',
+                        'nama_sertifikat_5',
+                        'lembaga_sertifikat_5',
+                        'nilai_sertifikat_5',
+                        'tahun_sertifikat_5',
+                    ],
+                ]
+                var valColumn2 = [
+                    [
+                        'no',
+                        'nama',
+                        'tempat_lahir',
+                        'tanggal_lahir',
+                        'email',
+                        'url_linkedin',
+                        'nomor_hp',
+                        'nama_kontak_darurat',
+                        'hubungan_dengan_kontak_darurat',
+                        'nomor_kontak_darurat',
+                        'jenis_kelamin',
+                        'status_pernikahan',
+                        'alamat_domisili',
+                        'alamat_ktp',
+                        'nik_ktp',
+                        'npwp',
+                        'nomor_bpjs',
+                        'nomor_bpjstk',
+                        'nomor_rekening',
+                        'nama_rekening',
+                        'nama_bank',
+                        'spesialis_pekerjaan',
+                        'ekspetasi_gaji',
+                        'nama_perusahaan_pengalaman_1',
+                        'jenis_kontrak_pengalaman_1',
+                        'tanggal_masuk_pengalaman_1',
+                        'tanggal_keluar_pengalaman_1',
+                        'lokasi_kerja_pengalaman_1',
+                        'role_pengalaman_2',
+                        'nama_perusahaan_pengalaman_2',
+                        'jenis_kontrak_pengalaman_2',
+                        'tanggal_masuk_pengalaman_2',
+                        'tanggal_keluar_pengalaman_2',
+                        'lokasi_kerja_pengalaman_2',
+                        'role_pengalaman_3',
+                        'nama_perusahaan_pengalaman_3',
+                        'jenis_kontrak_pengalaman_3',
+                        'tanggal_masuk_pengalaman_3',
+                        'tanggal_keluar_pengalaman_3',
+                        'lokasi_kerja_pengalaman_3',
+                        'role_pengalaman_4',
+                        'nama_perusahaan_pengalaman_4',
+                        'jenis_kontrak_pengalaman_4',
+                        'tanggal_masuk_pengalaman_4',
+                        'tanggal_keluar_pengalaman_4',
+                        'lokasi_kerja_pengalaman_4',
+                        'role_pengalaman_5',
+                        'nama_perusahaan_pengalaman_5',
+                        'jenis_kontrak_pengalaman_5',
+                        'tanggal_masuk_pengalaman_5',
+                        'tanggal_keluar_pengalaman_5',
+                        'lokasi_kerja_pengalaman_5',
+                        'nama_institusi_pendidikan_1',
+                        'jenjang_pendidikan_1',
+                        'jurusan_pendidikan_1',
+                        'tanggal_masuk_pendidikan_1',
+                        'tanggal_keluar_pendidikan_1',
+                        'nilai_pendidikan_1',
+                        'jenjang_pendidikan_2',
+                        'jurusan_pendidikan_2',
+                        'tanggal_masuk_pendidikan_2',
+                        'tanggal_keluar_pendidikan_2',
+                        'nilai_pendidikan_2',
+                        'jenjang_pendidikan_3',
+                        'jurusan_pendidikan_3',
+                        'tanggal_masuk_pendidikan_3',
+                        'tanggal_keluar_pendidikan_3',
+                        'nilai_pendidikan_3',
+                        'nama_sertifikat_1',
+                        'lembaga_sertifikat_1',
+                        'nilai_sertifikat_1',
+                        'tahun_sertifikat_1',
+                        'nama_sertifikat_2',
+                        'lembaga_sertifikat_2',
+                        'nilai_sertifikat_2',
+                        'tahun_sertifikat_2',
+                        'nama_sertifikat_3',
+                        'lembaga_sertifikat_3',
+                        'nilai_sertifikat_3',
+                        'tahun_sertifikat_3',
+                        'nama_sertifikat_4',
+                        'lembaga_sertifikat_4',
+                        'nilai_sertifikat_4',
+                        'tahun_sertifikat_4',
+                        'nama_sertifikat_5',
+                        'lembaga_sertifikat_5',
+                        'nilai_sertifikat_5',
+                        'tahun_sertifikat_5',
+                    ],
+                ]
+
+                valColumn2.push([
+                    '1',
+                    'Putri Amalia',
+                    'Purakarta',
+                    '1997-01-20',
+                    'putri@gmail.com',
+                    'www.link.com',
+                    '0812121212',
+                    'Robert Castelo',
+                    'Kerabat',
+                    '0812121213',
+                    'Laki - Laki / Perempuan',
+                    'Belum Menikah / Sudah Menikah',
+                    'Cideng, Jakarta Barat',
+                    'Purakarta',
+                    '121200019912121',
+                    '092542943456000',
+                    '0000127295921',
+                    '18007865432',
+                    '100019112121',
+                    'Putri Amalia',
+                    'BCA',
+                    '{Sumber Sheet Bank Data}',
+                    '10000000',
+                    'PT. ABCD',
+                    'kontrak / frelance / magang / probation',
+                    '2010-10-01',
+                    '2014-10-01',
+                    'jakarta',
+                    'IT Suport',
+                    '',
+                    '',
+                    '',
+                    '',
+                    '',
+                    '',
+                    '',
+                    '',
+                    '',
+                    '',
+                    '',
+                    '',
+                    '',
+                    '',
+                    '',
+                    '',
+                    '',
+                    '',
+                    '',
+                    '',
+                    '',
+                    '',
+                    '',
+                    'Univesitas ABC',
+                    'S1',
+                    'sistem informasi',
+                    '2010-10-01',
+                    '2014-10-01',
+                    '4.00',
+                    'Univesitas ABC',
+                    'S2',
+                    'Sistem Informasi',
+                    '2010-10-01',
+                    '2014-10-01',
+                    '40.00',
+                    '',
+                    '',
+                    '',
+                    '',
+                    '',
+                    '',
+                    'Major Cyber Scurity',
+                    'Lembaga ABC',
+                    '70',
+                    '2010',
+                    '',
+                    '',
+                    '',
+                    '',
+                    '',
+                    '',
+                    '',
+                    '',
+                    '',
+                    '',
+                    '',
+                    '',
+                    '',
+                    '',
+                    '',
+                    '',
+                ])
+
+                var valColumn3 = [
+                    ['Nama Spesialis Pekerjaan'],
+                ]
+
+                // get job spesialist
+                const getJobSpesialist = await master_job_specialists.findAll({
+                    where: {
+                        status: 'Active'
+                    },
+                    order: [['job_specialist_name', 'asc']],
+                    attributes: ['job_specialist_name']
+                })
+
+                if (getJobSpesialist?.length) {
+                    getJobSpesialist.forEach(valJobSpesialist => {
+                        valColumn3.push([valJobSpesialist?.job_specialist_name])
+                    });
+                }
+
+
+
+                // Membuat lembar kerja Excel dari data
+                const worksheet = XLSX.utils.aoa_to_sheet(valColumn);
+                const worksheet2 = XLSX.utils.aoa_to_sheet(valColumn2);
+                const worksheet3 = XLSX.utils.aoa_to_sheet(valColumn3);
+                const workbook = XLSX.utils.book_new();
+                XLSX.utils.book_append_sheet(workbook, worksheet, 'Form');
+                XLSX.utils.book_append_sheet(workbook, worksheet2, 'Guide');
+                XLSX.utils.book_append_sheet(workbook, worksheet3, 'Bank Data');
+
+                // Menghasilkan file Excel
+                const excelBuffer = XLSX.write(workbook, { bookType: 'xlsx', type: 'buffer' });
+
+                console.log(excelBuffer);
+                resolve({ error: null, result: excelBuffer })
+            } catch (error) {
+                console.log(error)
+                reject(error)
+            }
+        })
+    }
+
+    static registrationTalentUploadTemplate(data) {
+        return new Promise(async (resolve, reject) => {
+            try {
+
+
+                if (data?.files?.length < 1) return resolve({ error: true, result: { message: "file is required" } })
+
+                // cari file di directory
+                const excelFilePath = path.join(__dirname, '../../public/upload', `${data.files.file_talent_upload?.[0].filename}`);
+
+                // Baca file Excel
+                const workbook = XLSX.readFile(excelFilePath);
+
+                // Ambil nama worksheet pertama
+                const firstSheetName = workbook.SheetNames[0];
+
+                // Ambil worksheet pertama
+                const worksheet = workbook.Sheets[firstSheetName];
+
+                // Konversi worksheet menjadi objek JSON
+                const dataRows = XLSX.utils.sheet_to_json(worksheet);
+
+                if (dataRows?.length < 1) return resolve({ error: true, result: { message: 'Data Not Found' } })
+
+                let dataExperince = []
+                let dataEducation = []
+                let dataSertificate = []
+
+
+                // let chekcEmail
+                let emailsToCheck = [];
+                let nikToCheck = [];
+                for (let i = 0; i < dataRows.length; i++) {
+
+
+                    const member = dataRows[i].email;
+                    const checkNik = dataRows[i].nik_ktp;
+
+                    emailsToCheck.push(member);
+                    nikToCheck.push(checkNik);
+                    // member.forEach(val => {
+                    // });
+                };
+                // Melakukan pencarian untuk setiap email
+                const promises = emailsToCheck.map((email) => {
+                    if (email) {
+                        return users.findOne({ where: { email } });
+                    }
+                });
+                // Melakukan pencarian untuk setiap email
+                const promisesNik = nikToCheck.map((nik) => {
+                    if (nik) {
+                        return job_seeker.findOne({ where: { identity_number: nik } });
+                    }
+                });
+
+                // Menunggu semua pencarian selesai
+                const results = await Promise.all(promises);
+                const resultsNIK = await Promise.all(promisesNik);
+
+                // Melakukan sesuatu dengan hasil pencarian
+                let messageValidateEmail = []
+                let datasDumplicate = []
+                results.forEach((result, index) => {
+                    if (result) {
+                        const error = `${emailsToCheck[index]} sudah terdaftar`
+                        messageValidateEmail.push({ error })
+                        datasDumplicate.push({ email: emailsToCheck[index] })
+                    }
+                })
+                resultsNIK.forEach((result, index) => {
+                    if (result) {
+                        const error = `nik ${nikToCheck[index]} sudah terdaftar`
+                        messageValidateEmail.push({ error })
+                        datasDumplicate.push({ nik: nikToCheck[index] })
+                    }
+                })
+
+
+                const dataRow = dataRows.filter((valCheck) => {
+                    return !datasDumplicate.some((dataItem) => {
+                        return (dataItem.email === valCheck?.email && dataItem.nik_ktp === valCheck?.nik);
+                    });
+                })
+
+
+                if (dataRow.length > 0) {
+                    for (let a = 0; a < dataRow?.length; a++) {
+                        // random password
+                        let passwordGenerate = "";
+                        const charset = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+                        for (let i = 0; i < 8; i++) {
+                            const randomIndex = Math.floor(Math.random() * charset.length);
+                            passwordGenerate += charset.charAt(randomIndex);
+                        }
+
+                        // body send to users
+                        const payloadSend = {
+                            name: dataRow[a]?.nama ? dataRow[a]?.nama : null,
+                            email: dataRow[a]?.email ? dataRow[a]?.email : null,
+                            password: sha256(passwordGenerate),
+                            role: 'jobseeker',
+                            mitra_id: data?.decoded?.mitraId
+                        }
+
+
+
+
+                        // // create to users
+                        const saveUsers = await users.create(payloadSend)
+
+                        if (!saveUsers) {
+                            return resolve({ result: 'tambah data gagal', error: true })
+                        }
+
+                        // // send email
+                        const { error, message } = sendEmailHelper.emailSend({ email: dataRow[a]?.email, name: dataRow[a]?.nama, password: passwordGenerate })
+                        if (error) {
+                            return resolve({ error: true, result: message })
+                        }
+
+
+
+                        // body send to jobseeker
+                        const payloadToJObseeker = {
+                            id: uuidv4(),
+                            user_id: saveUsers?.id,
+                            gender: dataRow[a]?.jenis_kelamin ? dataRow[a]?.jenis_kelamin : null,
+                            place_birth: dataRow[a]?.tempat_lahir ? dataRow[a]?.tempat_lahir : null,
+                            date_birth: dataRow[a]?.tanggal_lahir ? moment(dataRow[a]?.tanggal_lahir).format('YYYY-MM-DD h:mm:ss') : null,
+                            linkedin: dataRow[a]?.url_linkedin ? dataRow[a]?.url_linkedin : null,
+                            handphone: dataRow[a]?.nomor_hp ? dataRow[a]?.nomor_hp : null,
+                            residential_address: dataRow[a]?.alamat_domisili ? dataRow[a]?.alamat_domisili : null,
+                            address_on_identity_card: dataRow[a]?.alamat_sesuai_ktp ? dataRow[a]?.alamat_sesuai_ktp : null,
+                            marital_status: dataRow[a]?.status_pernikahan ? dataRow[a]?.status_pernikahan : null,
+                            identity_number: dataRow[a]?.nik_ktp ? dataRow[a]?.nik_ktp : null,
+                            npwp_number: dataRow[a]?.npwp ? dataRow[a]?.npwp : null,
+                            bpjskes: dataRow[a]?.nomor_bpjs ? dataRow[a]?.nomor_bpjs : null,
+                            bpjstik: dataRow[a]?.nomor_bpjstk ? dataRow[a]?.nomor_bpjstk : null,
+                            bank_account_number: dataRow[a]?.nomor_rekening ? dataRow[a]?.nomor_rekening : null,
+                            bank_account_name: dataRow[a]?.nama_rekening ? dataRow[a]?.nama_rekening : null,
+                            bank_name: dataRow[a]?.nama_bank ? dataRow[a]?.nama_bank : null,
+                            emergency_number: dataRow[a]?.nomor_kontak_darurat ? dataRow[a]?.nomor_kontak_darurat : null,
+                            emergency_name: dataRow[a]?.nama_kontak_darurat ? dataRow[a]?.nama_kontak_darurat : null,
+                            emergency_status: dataRow[a]?.hubungan_dengan_kontak_darurat ? dataRow[a]?.hubungan_dengan_kontak_darurat : null,
+                            scope: dataRow[a]?.ruang_lingkup_pekerjaan ? dataRow[a]?.ruang_lingkup_pekerjaan : null,
+                            work_position: null,
+                            salary_exspectation: dataRow[a]?.THP ? dataRow[a]?.THP : null,
+                        }
+
+
+                        // save to table job_seeker
+                        const saveJobSeeker = await job_seeker.create(payloadToJObseeker)
+                        if (!saveJobSeeker) {
+                            return resolve({ result: 'tambah data gagal', error: true })
+                        }
+
+
+                        // // experience 
+                        for (let b = 1; b <= 5; b++) {
+                            const company_name = `nama_perusahaan_pengalaman_${b}`
+                            const employment_contract = `jenis_kontrak_pengalaman_${b}`
+                            const start_working = `tanggal_masuk_pengalaman_${b}`
+                            const end_working = `tanggal_keluar_pengalaman_${b}`
+                            const location = `lokasi_kerja_pengalaman_${b}`
+                            const departments = `role_pengalaman_${b}`
+
+                            // if (dataRow[a]?.[departments] && dataRow[a]?.[company_name] && dataRow[a]?.[employment_contract] && dataRow[a]?.[start_working] && dataRow[a]?.[end_working] && dataRow[a]?.[location]) {
+                            if (dataRow[a]?.[company_name]) {
+                                const payloadSendExperience = {
+                                    id: uuidv4(),
+                                    job_seeker_id: saveUsers?.id,
+                                    department: dataRow[a]?.[departments] ? dataRow[a]?.[departments] : null,
+                                    company_name: dataRow[a]?.[company_name] ? dataRow[a]?.[company_name] : null,
+                                    employment_contract: dataRow[a]?.[employment_contract] ? dataRow[a]?.[employment_contract] : null,
+                                    start_working: dataRow[a]?.[start_working] ? moment(dataRow[a]?.[start_working]).format('YYYY-MM-DD h:mm:ss') : null,
+                                    end_working: dataRow[a]?.[end_working] ? moment(dataRow[a]?.[end_working]).format('YYYY-MM-DD h:mm:ss') : null,
+                                    location: dataRow[a]?.[location] ? dataRow[a]?.[location] : null
+                                }
+                                dataExperince.push(payloadSendExperience)
+                            }
+                        }
+
+                        // //education
+                        for (let c = 1; c <= 3; c++) {
+                            const institute_name = `nama_institusi_pendidikan_${c}`
+                            const degree = `jenjang_pendidikan_${c}`
+                            const education_program = `jurusan_pendidikan_${c}`
+                            const start_study = `tanggal_masuk_pendidikan_${c}`
+                            const end_study = `tanggal_keluar_pendidikan_${c}`
+                            const ipk = `nilai_pendidikan_${c}`
+
+                            // if (dataRow[a]?.[departments] && dataRow[a]?.[company_name] && dataRow[a]?.[employment_contract] && dataRow[a]?.[start_working] && dataRow[a]?.[end_working] && dataRow[a]?.[location]) {
+                            if (dataRow[a]?.[institute_name]) {
+                                const payloadSendEducation = {
+                                    id: uuidv4(),
+                                    job_seeker_id: saveUsers?.id,
+                                    institute_name: dataRow[a]?.[institute_name] ? dataRow[a]?.[institute_name] : null,
+                                    degree: dataRow[a]?.[degree] ? dataRow[a]?.[degree] : null,
+                                    education_program: dataRow[a]?.[education_program] ? dataRow[a]?.[education_program] : null,
+                                    start_study: dataRow[a]?.[start_study] ? moment(dataRow[a]?.[start_study]).format('YYYY-MM-DD h:mm:ss') : null,
+                                    end_study: dataRow[a]?.[end_study] ? moment(dataRow[a]?.[end_study]).format('YYYY-MM-DD h:mm:ss') : null,
+                                    ipk: dataRow[a]?.[ipk] ? dataRow[a]?.[ipk] : null,
+                                }
+
+                                dataEducation.push(payloadSendEducation)
+                            }
+                        }
+
+                        // // sertificate
+                        for (let c = 1; c <= 5; c++) {
+                            const certificate_name = `nama_sertifikat_${c}`
+                            const organizer = `lembaga_sertifikat_${c}`
+                            const scores = `nilai_sertifikat_${c}`
+                            const certificate_year = `tahun_sertifikat_${c}`
+
+
+                            // if (dataRow[a]?.[departments] && dataRow[a]?.[company_name] && dataRow[a]?.[employment_contract] && dataRow[a]?.[start_working] && dataRow[a]?.[end_working] && dataRow[a]?.[location]) {
+                            if (dataRow[a]?.[certificate_name]) {
+                                const payloadSendSertificate = {
+                                    id: uuidv4(),
+                                    job_seeker_id: saveUsers?.id,
+                                    name: dataRow[a]?.nama ? dataRow[a]?.nama : null,
+                                    certificate_name: dataRow[a]?.[certificate_name] ? dataRow[a]?.[certificate_name] : null,
+                                    organizer: dataRow[a]?.[organizer] ? dataRow[a]?.[organizer] : null,
+                                    scores: dataRow[a]?.[scores] ? dataRow[a]?.[scores] : null,
+                                    certificate_year: dataRow[a]?.[certificate_year] ? dataRow[a]?.[certificate_year] : null,
+                                }
+                                dataSertificate.push(payloadSendSertificate)
+                            }
+                        }
+
+
+                    }
+                }
+
+                // save to table expereince job seeker
+                if (dataExperince && dataExperince.length > 0) {
+                    const saveExpereiceJobSeeker = await experience_job_seeker.bulkCreate(dataExperince)
+                    if (!saveExpereiceJobSeeker) {
+                        return resolve({ error: true, message: 'save to expereince_job_seeker error' })
+                    }
+                }
+
+                // save to table education job seeker
+                if (dataEducation && dataEducation.length > 0) {
+                    const saveEducationJobSeeker = await education_job_seeker.bulkCreate(dataEducation)
+                    if (!saveEducationJobSeeker) {
+                        return resolve({ error: true, message: 'save to education_job_seeker error' })
+                    }
+                }
+
+                // save to table sertificate job seeker
+                if (dataSertificate && dataSertificate.length > 0) {
+                    const saveSertificateJobSeeker = await certificate_job_seeker.bulkCreate(dataSertificate)
+                    if (!saveSertificateJobSeeker) {
+                        return resolve({ error: true, message: 'save to education_job_seeker error' })
+                    }
+                }
+
+                // hapus file jika semua proses selesai
+                fs.unlink(excelFilePath, (err) => {
+                    if (err) {
+                        console.error('Error saat menghapus file:', err);
+                        resolve({ error: true, result: { message: err } })
+                        return;
+                    }
+                    console.log('hapus file success');
+                });
+
+
+                resolve({ error: null, result: { message: 'success' } })
+            } catch (error) {
+                console.log({ errors: error })
                 reject(error)
             }
         })
