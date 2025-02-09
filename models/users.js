@@ -29,6 +29,7 @@ module.exports = (sequelize, DataTypes) => {
         job_provider_id: DataTypes.STRING,
         mitra_id: DataTypes.STRING,
         photo: DataTypes.STRING,
+        is_status: DataTypes.STRING,
     }, {
         sequelize,
         modelName: 'users',
