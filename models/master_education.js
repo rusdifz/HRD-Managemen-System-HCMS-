@@ -18,7 +18,6 @@ module.exports = (sequelize, DataTypes) => {
         status: {
             type: DataTypes.ENUM('Active', 'Deactive'),
         },
-        job_location_name: DataTypes.STRING,
     }, {
         sequelize,
         modelName: 'master_education',

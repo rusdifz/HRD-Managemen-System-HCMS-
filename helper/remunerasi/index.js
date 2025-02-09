@@ -1671,15 +1671,47 @@ class remunerationHelper {
                     attributes: ['name']
                 })
 
+                function abbreviateCompanyName(name) {
+                    let words = name.replace(/\./g, ' ').trim().split(/\s+/); // Ganti titik dengan spasi sebelum split
+
+                    console.log('Debugging - words array:', words); // ✅ Debugging
+
+                    if (words.length < 2) return name.toLowerCase().replace(/\s+/g, ''); // Jika kurang dari 2 kata, cukup ubah huruf kecil tanpa spasi
+
+                    let result = words[0].toLowerCase(); // "PT" tetap utuh
+                    result += words[1].toLowerCase(); // Kata kedua tetap utuh (contoh: "prima")
+
+                    if (words.length > 2) result += words[2][0].toLowerCase(); // Ambil huruf pertama dari kata ke-3 (contoh: "j" dari "JAYA")
+                    if (words.length > 3) result += words[3][0].toLowerCase(); // Ambil huruf pertama dari kata ke-4 (contoh: "s" dari "SANUGRAH")
+
+                    console.log('Debugging - result:', result); // ✅ Debugging hasil
+
+                    return result;
+                }
+
+                // // ✅ **Test Case**
+                // const test1 = 'PT.PRIMA QUALITA PRATAMA';
+                // console.log(test1, 'old');
+                // console.log(abbreviateCompanyName(test1), 'new1'); // ✅ Harusnya "ptprimaqp"
+
+                // const test2 = 'PRIMA JAYA ANUGRAH';
+                // console.log(test2, 'old');
+                // console.log(abbreviateCompanyName(test2), 'new2'); // ✅ Harusnya "primaja"
+
+                // const test3 = 'PT.PRIMA JAYA SANUGRAH';
+                // console.log(test3, 'old');
+                // console.log(abbreviateCompanyName(test3), 'new3'); // ✅ Harusnya "ptprimajs"
+
+                // const nameProvider = `${getJobProvider.name.replace(/[.,\s]/g, '')}_${moment(new Date()).format('YYMMDD')}`.toLowerCase();
+                const nameProvider = `${abbreviateCompanyName(getJobProvider.name)}${new Date().getFullYear()}`
 
 
-                const nameProvider = `${getJobProvider.name.replace(/[.,\s]/g, '')}_${moment(new Date()).format('YYMMDD')}`.toLowerCase();
                 // Membuat lembar kerja Excel dari data
                 const worksheet = XLSX.utils.aoa_to_sheet(valColumn);
                 const workshee2 = XLSX.utils.aoa_to_sheet(dataSheet2);
                 const workbook = XLSX.utils.book_new();
-                XLSX.utils.book_append_sheet(workbook, worksheet, `Remunerasi Perbulan(${data?.Access_user?.remuneration})`);
-                XLSX.utils.book_append_sheet(workbook, workshee2, `Remunerasi Sisa Kontrak(${data?.Access_user?.remuneration})`);
+                XLSX.utils.book_append_sheet(workbook, worksheet, `Perbulan(${data?.Access_user?.remuneration})`);
+                XLSX.utils.book_append_sheet(workbook, workshee2, `Sisa Kontrak(${data?.Access_user?.remuneration})`);
 
                 // Menghasilkan file Excel
                 const excelBuffer = XLSX.write(workbook, { bookType: 'xlsx', type: 'buffer' });
@@ -1711,13 +1743,13 @@ class remunerationHelper {
 
 
                 // create file
-                const zipFilePath = path.join(__dirname, '../../public/simulation_remuneration', `remuneration_${nameProvider}.xlsx`);
+                const zipFilePath = path.join(__dirname, '../../public/simulation_remuneration', `${nameProvider}.xlsx`);
                 fs.writeFileSync(zipFilePath, excelBuffer);
 
 
                 //   update url files 
                 const updateURL = await getBatch.update({
-                    files: `${configEnv.base_url}public/simulation_remuneration/remuneration_${nameProvider}.xlsx`
+                    files: `${configEnv.base_url} public / simulation_remuneration / ${nameProvider}.xlsx`
                 })
 
                 const payloadSendReneration = {
@@ -1773,7 +1805,7 @@ class remunerationHelper {
 
                 const url = getPath.files
                 const fileName = url.substring(url.lastIndexOf('/') + 1);
-                const zipFilePath = path.join(__dirname, `../../public/simulation_remuneration/${fileName}`);
+                const zipFilePath = path.join(__dirname, `../../ public / simulation_remuneration / ${fileName} `);
                 resolve({ error: null, result: zipFilePath })
             } catch (error) {
                 console.log(error);
