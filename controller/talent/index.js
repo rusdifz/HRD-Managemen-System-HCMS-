@@ -32,4 +32,19 @@ module.exports = {
         }
     },
 
+    async talentDetail(req, res) {
+        try {
+
+            const { error, result } = await talentHelper.talentDetail({ params: req?.params, decoded: req?.decoded })
+
+            if (error) return res.status(400).json(result)
+
+            return res.status(200).json(result)
+
+
+        } catch (error) {
+            res.status(400).json({ message: error?.message })
+        }
+    },
+
 }

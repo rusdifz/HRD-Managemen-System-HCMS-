@@ -179,6 +179,59 @@ class talentHelper {
         })
     }
 
+    static talentDetail(data) {
+        return new Promise(async (resolve, reject) => {
+            try {
+
+
+                const getUser = await models['users'].findOne({
+                    where: {
+                        id: data?.params?.talent_id,
+                        mitra_id: data?.decoded?.mitraId
+                    },
+                    include: [
+                        {
+                            model: models['job_seeker'], as: 'data_job_seeker',
+                            attributes: ['id', 'place_birth', 'date_birth', 'linkedin', 'handphone', 'residential_address', 'address_on_identity_card', 'marital_status', 'identity_number', 'npwp_number', 'bpjskes', 'bpjstik', 'bank_account_number', 'bank_account_name', 'bank_name', 'emergency_name', 'emergency_number', 'emergency_status', 'scope', 'work_position', 'salary_exspectation']
+                        },
+                        {
+                            model: models['experience_job_seeker'], as: 'data_experience',
+                            attributes: ['department', 'company_name', 'employment_contract', 'start_working', 'end_working', 'location']
+                        },
+                        {
+                            model: models['education_job_seeker'], as: 'data_education',
+                            attributes: ['institute_name', 'degree', 'education_program', 'start_study', 'end_study', 'ipk']
+                        },
+                        {
+                            model: models['certificate_job_seeker'], as: 'data_certificate',
+                            attributes: ['certificate_name', 'organizer', 'scores', 'certificate_year']
+                        },
+                        {
+                            model: models['document_job_seeker'], as: 'data_document',
+                            attributes: ['curriculum_vitae', 'photo', 'ktp', 'kk', 'npwp', 'bpjs']
+                        }
+                    ],
+                    attributes: ['id', 'email', 'name']
+                })
+                if (!getUser) return resolve({ error: true, result: { message: 'id tidak valid' } })
+
+                resolve({
+                    error: null, result: {
+                        message: 'success',
+                        data: getUser
+                    }
+                })
+
+
+
+
+
+            } catch (error) {
+                reject(error)
+            }
+        })
+    }
+
 }
 
 module.exports = talentHelper

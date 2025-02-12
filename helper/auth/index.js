@@ -500,6 +500,8 @@ class authHelper {
 
                 }
 
+
+
                 if (chechEmailProvider.job_provider_id) {
                     dataUserLogin.providerId = chechEmailProvider.job_provider_id
 
@@ -520,7 +522,6 @@ class authHelper {
                 }
 
 
-
                 checkLogin = checkPasswordProvider
 
 
@@ -531,7 +532,7 @@ class authHelper {
                     const roleUser = dataUserLogin.role
                     const providerId = dataUserLogin.providerId
                     const userAccess = dataUserLogin.user_access
-                    const mitraId = dataUserLogin.mitraId
+                    const mitraId = dataUserLogin.mitra_id
 
                     const accessTokenUser = await jwt.sign({ userId, emailUser, fullnameUser, roleUser, providerId: providerId, userAccess: userAccess, mitraId: mitraId }, configEnv.SECRET)
 

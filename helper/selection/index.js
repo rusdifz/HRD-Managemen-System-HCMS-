@@ -266,7 +266,6 @@ class selectionHelper {
     static getDetailJobSeeker(data) {
         return new Promise(async (resolve, reject) => {
             try {
-                console.log(data);
                 const getUser = await users.findOne({
                     where: {
                         id: data.job_seeker_id
