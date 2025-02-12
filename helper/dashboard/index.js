@@ -208,6 +208,216 @@ class dashboardHelper {
         })
     }
 
+    static getDashboardMitra(data) {
+        return new Promise(async (resolve, reject) => {
+            try {
+
+                const page = Number(data.queries?.paginate);
+                const perPage = Number(data.queries?.limit);
+
+                const whereClause = {
+                    mitra_id: data?.decoded?.mitraId,
+                    is_status: 'active',
+                }
+
+                const getMitra = await users.findAll({
+                    where: whereClause,
+                    include: [
+                        {
+                            model: job_seeker, as: 'data_job_seeker',
+                            attributes: ['id', 'place_birth', 'date_birth', 'linkedin', 'handphone', 'residential_address', 'address_on_identity_card', 'marital_status', 'identity_number', 'npwp_number', 'bpjskes', 'bpjstik', 'bank_account_number', 'work_position', 'salary_exspectation', 'bootcamp']
+                        },
+                        {
+                            model: experience_job_seeker, as: 'data_experience',
+                            attributes: ['department', 'company_name', 'employment_contract', 'start_working', 'end_working', 'location']
+                        },
+                        {
+                            model: education_job_seeker, as: 'data_education',
+
+                            attributes: ['institute_name', 'degree', 'education_program', 'start_study', 'end_study', 'ipk'],
+                            order: [['start_working', 'asc']],
+                            // limit: 1
+                        },
+                        {
+                            model: certificate_job_seeker, as: 'data_certificate',
+                            attributes: ['certificate_name', 'organizer', 'scores', 'certificate_year']
+                        },
+                        {
+                            model: document_job_seeker, as: 'data_document',
+                            attributes: ['curriculum_vitae', 'photo', 'ktp', 'kk', 'npwp', 'bpjs']
+                        }
+                    ],
+                    limit: perPage,
+                    offset: (page - 1) * perPage,
+                    attributes: ['id', 'name', 'email', 'photo', 'is_status', 'created_at']
+
+                })
+
+                if (!getMitra) return resolve({ error: null, result: { message: "error get list" } })
+
+                // get job provider
+                const getJobProvider = await job_provider.findAll({
+                    attributes: ['id', 'name']
+                })
+
+                // get jobpost
+                const getJobPost = await job_post.findAll({
+                    where: {
+                        drafting: false,
+                        status_approve: 'Approved'
+                    }
+                })
+
+                // get job apply
+                const getApplyJob = await apply_job.findAll({
+                    where: {
+                        selection_path: 'selection',
+                    },
+                    attributes: ['id', 'job_post_id', 'job_seeker_id', 'status_step', 'selection_path']
+                })
+
+
+
+
+                let arrDataTalent = []
+                let arrJobProvider = []
+                for (let a = 0; a < getMitra.length; a++) {
+
+                    const objData = {
+                        id: getMitra[a]?.dataValues?.id,
+                        photo: getMitra[a]?.dataValues?.photo,
+                        name: getMitra[a]?.dataValues?.name,
+                        salary_expectation: Number(getMitra[a]?.data_job_seeker[0]?.salary_exspectation) || 0,
+                        education: null,
+                        experience: 0,
+                        is_active: getMitra?.[a]?.dataValues?.is_status === 'active' ? true : false,
+                        score: 0,
+                        created_at: moment(getMitra[a]?.dataValues?.created_at).format('DD MMM YYYY || HH:mm'),
+                    }
+
+                    //hitung selesi tahun experience
+                    const experienceData = getMitra[a]?.dataValues?.data_experience
+
+
+                    if (experienceData?.length > 0) {
+
+                        // Sort descending berdasarkan start_working
+                        experienceData.sort((a, b) => new Date(a?.start_working) - new Date(b?.start_working));
+
+                        for (let loopExperience = 0; loopExperience < experienceData.length; loopExperience++) {
+
+                            const yearStart = moment(experienceData?.[loopExperience]?.start_working).format('YYYY')
+
+                            const yearEnd = experienceData[experienceData?.length - 1]?.end_working ? moment(experienceData[experienceData.length - 1].end_working).format('YYYY') : moment(new Date()).format('YYYY')
+
+                            objData.experience = yearEnd - yearStart + ' Tahun'
+                        }
+                    }
+
+                    // filter pendidikan terakhir
+                    const EducationData = getMitra[a]?.dataValues?.data_education
+                    if (EducationData?.length > 0) {
+
+                        for (let loopEducation = 0; loopEducation < EducationData.length; loopEducation++) {
+
+                            objData.education = EducationData[EducationData?.length - 1]?.degree
+                        }
+                    }
+
+
+
+
+                    arrDataTalent.push(objData)
+                }
+
+                for (let jobProviderLoop = 0; jobProviderLoop < getJobProvider.length; jobProviderLoop++) {
+                    const objDataJobProvider = {
+                        id: getJobProvider?.[jobProviderLoop]?.id,
+                        name: getJobProvider?.[jobProviderLoop]?.name,
+                        count_invitation: 0,
+                        count_onprocess: 0,
+                        count_selected: 0,
+                        total_trasaction: 0
+                    }
+
+
+                    const countJobPost = getJobPost.filter(valJobPost => valJobPost?.job_provider_id === getJobProvider?.[jobProviderLoop]?.id)
+
+
+                    let countApplyJob
+                    if (countJobPost?.length > 0) {
+
+                        // filter job post berdasarkan job provider
+                        countJobPost.forEach(jobPostDatas => {
+                            countApplyJob = getApplyJob.filter(valApplyJob => valApplyJob?.job_post_id === jobPostDatas?.id)
+
+                        });
+                    }
+
+
+                    arrDataTalent.forEach(valTalent => {
+
+                        // filter apply job berdasarkan talent dari mitra
+                        const countApplyJobByTalentId = countApplyJob?.filter(valApplyJobTalent => valApplyJobTalent?.job_seeker_id === valTalent?.id)
+
+                        // jika ada akan menghitung berdasarkna status step
+                        if (countApplyJobByTalentId && countApplyJobByTalentId?.length > 0) {
+
+                            objDataJobProvider.total_trasaction += Number(countApplyJobByTalentId?.length)
+                            countApplyJobByTalentId.forEach(valApply => {
+
+                                if (valApply?.status_step === 'apply') {
+                                    objDataJobProvider.count_invitation += 1
+                                } else if (valApply?.status_step === 'done') {
+                                    objDataJobProvider.count_selected += 1
+                                } else {
+                                    objDataJobProvider.count_onprocess += 1
+                                }
+                            })
+                        }
+                    });
+
+
+
+                    arrJobProvider.push(objDataJobProvider)
+
+                }
+
+                // Cari job provider dengan total transaksi terbesar
+                const highestProvider = arrJobProvider.reduce((max, item) =>
+                    item.total_trasaction > max.total_trasaction ? item : max, arrJobProvider[0] || null);
+
+                const countAllRows = await users.count({
+                    where: whereClause
+                })
+
+
+                const count = countAllRows / perPage
+                let paginate = []
+                for (let i = 0; i < count; i++) {
+                    const element = i + 1;
+                    paginate.push(element)
+                }
+
+                return resolve({
+                    error: null,
+                    result: {
+                        message: 'success',
+                        data: {
+                            paginate: paginate,
+                            is_page: page,
+                            job_provider_list: highestProvider,
+                            talent_list: arrDataTalent
+                        }
+                    }
+                })
+            } catch (error) {
+                console.log(error)
+                reject(error)
+            }
+        })
+    }
+
 }
 
 module.exports = dashboardHelper

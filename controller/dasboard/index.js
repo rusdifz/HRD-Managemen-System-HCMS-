@@ -26,5 +26,14 @@ module.exports = {
             res.status(400).json({ message: error.message })
         }
     },
+    async getDashboardMitra(req, res) {
+        try {
+            const { error, result } = await dashboardeHelper.getDashboardMitra({ decoded: req?.decoded, queries: req?.query })
+            if (error) return res.status(400).json(result)
+            res.status(200).json(result)
+        } catch (error) {
+            res.status(400).json({ message: error.message })
+        }
+    },
 
 }
