@@ -1326,7 +1326,7 @@ class remunerationHelper {
 
 
                     // counst pajak ter bulanan
-                    const pajak_ter_bulanan = Number(basic_salary) + Number(kompensasi) + Number(bonus) + Number(lembur) + Number(thr) + Number(rapel) + Number(lainlain) + Number(iuaran_jkk_company) + Number(iuaran_jkm_company)
+                    const pajak_ter_bulanan = Number(basic_salary) + Number(kompensasi) + Number(bonus) + Number(lembur) + Number(thr) + Number(rapel) + Number(lainlain) + Number(iuaran_jkk_company) + Number(iuaran_jkm_company) + Number(premi_bpjskes_company_contract)
                     // const pajak_ter_bulanan = Number(basic_salary) + Number(kompensasi) + Number(bonus) + Number(lembur) + Number(thr) + Number(rapel) + Number(lainlain) + Number(iuaran_jkk_company) + Number(iuaran_jkm_company) + Number(premi_bpjskes_company_contract) + Number(iuaran_jht_employee_contract) + Number(iuaran_jp_employee_contract) + Number(premiBPJSKES_contract)
                     const pajak_ter_sisa_kontrak = Number(basic_salary_contract) + Number(tunjangan_posisi_contract) + Number(bonus) + Number(lembur) + Number(thr) + Number(rapel) + Number(lainlain) + Number(iuaran_jkk_company_contract) + Number(iuaran_jkm_company_contract)
 
