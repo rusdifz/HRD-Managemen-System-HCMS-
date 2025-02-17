@@ -57,4 +57,74 @@ module.exports = {
         }
     },
 
+    async getPretestAdmin(req, res) {
+        try {
+
+            const { error, result } = await questionHelper.getPretestAdmin({ decoded: req?.decoded })
+
+            if (error) return res.status(400).json(result)
+
+            return res.status(200).json(result)
+
+        } catch (error) {
+            res.status(400).json({ message: error?.message })
+        }
+    },
+
+    async getPretestPreviewAdmin(req, res) {
+        try {
+
+            const { error, result } = await questionHelper.getPretestPreviewAdmin({ decoded: req?.decoded, params: req?.params })
+
+            if (error) return res.status(400).json(result)
+
+            return res.status(200).json(result)
+
+        } catch (error) {
+            res.status(400).json({ message: error?.message })
+        }
+    },
+
+    async getPretestQuestionAdmin(req, res) {
+        try {
+
+            const { error, result } = await questionHelper.getPretestQuestionAdmin({ decoded: req?.decoded, queries: req?.query })
+
+            if (error) return res.status(400).json(result)
+
+            return res.status(200).json(result)
+
+        } catch (error) {
+            res.status(400).json({ message: error?.message })
+        }
+    },
+
+    async answerPretestQuestionAdmin(req, res) {
+        try {
+
+            const { error, result } = await questionHelper.answerPretestQuestionAdmin({ decoded: req?.decoded, body: req?.body, files: req?.files })
+
+            if (error) return res.status(400).json(result)
+
+            return res.status(200).json(result)
+
+        } catch (error) {
+            res.status(400).json({ message: error?.message })
+        }
+    },
+
+    async finishPretestQuestionAdmin(req, res) {
+        try {
+
+            const { error, result } = await questionHelper.finishPretestQuestionAdmin({ decoded: req?.decoded, body: req?.body })
+
+            if (error) return res.status(400).json(result)
+
+            return res.status(200).json(result)
+
+        } catch (error) {
+            res.status(400).json({ message: error?.message })
+        }
+    },
+
 }

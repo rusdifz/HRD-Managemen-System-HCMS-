@@ -1,5 +1,6 @@
 const { sequelize, employee, users, job_provider, document_job_seeker, experience_job_seeker, job_seeker, education_job_seeker, certificate_job_seeker, master_job_levels, master_job_specialists, remuneration_detail, remuneration_batch, employee_deduction_payment, employee_addition_payment, remuneration_attachment, remuneration_calculates, remuneration_feedback, remuneration_simulation } = require("../../models/index")
 const { nanoid } = require('nanoid');
+const { v4: uuidv4 } = require('uuid');
 const moment = require('moment')
 const { Sequelize } = require('sequelize');
 const XLSX = require('xlsx');
@@ -1703,7 +1704,8 @@ class remunerationHelper {
                 // console.log(abbreviateCompanyName(test3), 'new3'); // ✅ Harusnya "ptprimajs"
 
                 // const nameProvider = `${getJobProvider.name.replace(/[.,\s]/g, '')}_${moment(new Date()).format('YYMMDD')}`.toLowerCase();
-                const nameProvider = `${abbreviateCompanyName(getJobProvider.name)}${new Date().getFullYear()}`
+                const nameProvider = `${abbreviateCompanyName(getJobProvider.name)}${moment(new Date()).format('MMss')}`
+
 
 
                 // Membuat lembar kerja Excel dari data
@@ -1729,8 +1731,6 @@ class remunerationHelper {
                 }
 
 
-
-
                 // hapus file lama
                 if (getBatch.files) {
                     fs.unlink(getBatch.files?.split(configEnv.base_url)[1], (err) => {
@@ -1744,12 +1744,13 @@ class remunerationHelper {
 
                 // create file
                 const zipFilePath = path.join(__dirname, '../../public/simulation_remuneration', `${nameProvider}.xlsx`);
+
                 fs.writeFileSync(zipFilePath, excelBuffer);
 
 
                 //   update url files 
                 const updateURL = await getBatch.update({
-                    files: `${configEnv.base_url} public / simulation_remuneration / ${nameProvider}.xlsx`
+                    files: `${configEnv.base_url} public/simulation_remuneration/${nameProvider}.xlsx`
                 })
 
                 const payloadSendReneration = {

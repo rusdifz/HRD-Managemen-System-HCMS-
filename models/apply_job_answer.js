@@ -23,7 +23,8 @@ module.exports = (sequelize, DataTypes) => {
     answer: DataTypes.STRING,
     file: DataTypes.STRING,
     duration: DataTypes.STRING,
-    scoring: DataTypes.INTEGER
+    scoring: DataTypes.INTEGER,
+    job_specialist_id: DataTypes.INTEGER
   }, {
     sequelize,
     modelName: 'apply_job_answer',
