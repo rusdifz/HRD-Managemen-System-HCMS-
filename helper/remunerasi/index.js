@@ -1750,7 +1750,7 @@ class remunerationHelper {
 
                 //   update url files 
                 const updateURL = await getBatch.update({
-                    files: `${configEnv.base_url} public/simulation_remuneration/${nameProvider}.xlsx`
+                    files: `${configEnv.base_url}public/simulation_remuneration/${nameProvider}.xlsx`
                 })
 
                 const payloadSendReneration = {
@@ -1806,7 +1806,7 @@ class remunerationHelper {
 
                 const url = getPath.files
                 const fileName = url.substring(url.lastIndexOf('/') + 1);
-                const zipFilePath = path.join(__dirname, `../../public/simulation_remuneration/ ${fileName} `);
+                const zipFilePath = path.join(__dirname, `../../public/simulation_remuneration/${fileName} `);
                 resolve({ error: null, result: zipFilePath })
             } catch (error) {
                 console.log(error);
