@@ -390,7 +390,8 @@ class selectionHelper {
                             const mergeOpsion = await freetest_multiple_choice_answer.findAll({
                                 where: {
                                     freetest_question_id: getAnswer[x]?.dataValues.pretest_question_id,
-                                    alphabet: getAnswer[x]?.dataValues.answer
+                                    alphabet: getAnswer[x]?.dataValues.answer,
+                                    is_correction: "1",
                                 },
                                 attributes: ['alphabet', 'text']
                             })
