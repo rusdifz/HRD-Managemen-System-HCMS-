@@ -10,6 +10,8 @@ class dashboardHelper {
         return new Promise(async (resolve, reject) => {
             try {
 
+
+
                 const dataAll = {
                     user_name: data?.member_name
                 }
@@ -70,12 +72,15 @@ class dashboardHelper {
     static getDashboardSeeker(data) {
         return new Promise(async (resolve, reject) => {
             try {
+
+                console.log(data)
                 let arrSchedule = []
                 const getUser = await users.findByPk(data?.job_seeker_id, {
                     include: [
                         {
                             model: job_seeker, as: 'data_job_seeker',
-                            attributes: ['id', 'gender', 'place_birth', 'date_birth', 'linkedin', 'handphone', 'residential_address', 'address_on_identity_card', 'marital_status', 'identity_number', 'npwp_number', 'bpjskes', 'bpjstik', 'bank_account_number', 'bank_account_name', 'bank_name', 'emergency_name', 'emergency_number', 'emergency_status', 'scope', 'work_position', 'salary_exspectation']
+                            // attributes: ['id', 'gender', 'place_birth', 'date_birth', 'linkedin', 'handphone', 'residential_address', 'address_on_identity_card', 'marital_status', 'identity_number', 'npwp_number', 'bpjskes', 'bpjstik', 'bank_account_number', 'bank_account_name', 'bank_name', 'emergency_name', 'emergency_number', 'emergency_status', 'scope', 'work_position', 'salary_exspectation']
+                            attributes: ['id', 'place_birth', 'date_birth', 'linkedin', 'handphone', 'residential_address', 'address_on_identity_card', 'marital_status', 'identity_number', 'bank_account_number', 'salary_exspectation', 'bank_account_name', 'bank_name', 'emergency_name', 'emergency_number', 'emergency_status', 'scope', 'gender']
                         },
                         {
                             model: experience_job_seeker, as: 'data_experience',
@@ -101,15 +106,60 @@ class dashboardHelper {
                     name: getUser.name || null,
                     photo_profile: getUser.photo || null,
                     salary_exspectation: `Rp.${await currencyConvertHelper.converToIdr(getUser.data_job_seeker?.[0].salary_exspectation)}` || null,
-                    curriculum_vitae: getUser.data_document?.[0].curriculum_vitae || null,
-                    photo: getUser.data_document?.[0].photo || null,
-                    ktp: getUser.data_document?.[0].ktp || null,
-                    kk: getUser.data_document?.[0].kk || null,
-                    npwp: getUser.data_document?.[0].npwp || null,
-                    bpjs: getUser.data_document?.[0].bpjs || null,
+                    curriculum_vitae: getUser.data_document?.[0]?.curriculum_vitae || null,
+                    photo: getUser.data_document?.[0]?.photo || null,
+                    ktp: getUser.data_document?.[0]?.ktp || null,
+                    kk: getUser.data_document?.[0]?.kk || null,
+                    npwp: getUser.data_document?.[0]?.npwp || null,
+                    bpjs: getUser.data_document?.[0]?.bpjs || null,
+                    is_complate_profile: true,
+                    is_complate_pretest: true,
                     schedule: []
                 }
+                if (data?.mitra_id) {
+                    if (getUser.data_document) {
+                        // Ambil semua field-nya
+                        const fieldValues = Object.values({
+                            curriculum_vitae: getUser.data_document?.[0]?.curriculum_vitae || null,
+                            photo: getUser.data_document?.[0]?.photo || null,
+                            ktp: getUser.data_document?.[0]?.ktp || null,
+                            kk: getUser.data_document?.[0]?.kk || null,
+                            npwp: getUser.data_document?.[0]?.npwp || null,
+                            bpjs: getUser.data_document?.[0]?.bpjs || null,
+                        });
 
+                        // Periksa apakah ada setidaknya satu field yang kosong atau null
+                        const isAnyFieldEmptyOrNull = fieldValues.some(value => value === null || value === '');
+                        dataAll.is_complate_profile = isAnyFieldEmptyOrNull ? false : true;
+                    }
+
+                    if (data?.data_job_seeker) {
+
+                        // check employee data
+                        const fieldFormSeeker = Object.values({
+                            place_birth: getUser.data_job_seeker?.[0].place_birth || null,
+                            date_birth: getUser.data_job_seeker?.[0].date_birth || null,
+                            linkedin: getUser.data_job_seeker?.[0].linkedin || null,
+                            handphone: getUser.data_job_seeker?.[0].handphone || null,
+                            residential_address: getUser.data_job_seeker?.[0].residential_address || null,
+                            address_on_identity_card: getUser.data_job_seeker?.[0].address_on_identity_card || null,
+                            marital_status: getUser.data_job_seeker?.[0].marital_status || null,
+                            identity_number: getUser.data_job_seeker?.[0].identity_number || null,
+                            bank_account_number: getUser.data_job_seeker?.[0].bank_account_number || null,
+                            bank_name: getUser.data_job_seeker?.[0].bank_name || null,
+                            emergency_name: getUser.data_job_seeker?.[0].emergency_name || null,
+                            emergency_number: getUser.data_job_seeker?.[0].emergency_number || null,
+                            emergency_status: getUser.data_job_seeker?.[0].emergency_status || null,
+                            scope: getUser.data_job_seeker?.[0].scope || null,
+                            gender: getUser.data_job_seeker?.[0].gender || null,
+                            salary_exspectation: getUser.data_job_seeker?.[0].salary_exspectation || null,
+                        });
+
+                        // Periksa apakah ada setidaknya satu field yang kosong atau null
+                        const isAnyFielSeeker = fieldFormSeeker.some(value => value === null || value === '');
+                        dataAll.is_complate_profile = isAnyFielSeeker ? false : true;
+                    }
+                }
 
                 const getListJob = await apply_job.findAll({
                     where: {
@@ -412,7 +462,7 @@ class dashboardHelper {
                     }
                 })
             } catch (error) {
-                console.log(error)
+                console.log({ errors: error })
                 reject(error)
             }
         })
