@@ -1324,6 +1324,7 @@ class remunerationHelper {
                     const tot_potongan_gaji_contract = Number(iuaran_jht_employee_contract) + Number(iuaran_jp_employee_contract) + Number(premi_bpjskes_company_contract)
                     // =========
 
+
                     // counst pajak ter bulanan
                     // const pajak_ter_bulanan = Number(basic_salary) + Number(kompensasi) + Number(bonus) + Number(lembur) + Number(thr) + Number(rapel) + Number(lainlain) + Number(iuaran_jkk_company) + Number(iuaran_jkm_company)
                     const pajak_ter_bulanan = Number(basic_salary) + Number(kompensasi) + Number(bonus) + Number(lembur) + Number(thr) + Number(rapel) + Number(lainlain) + Number(iuaran_jkk_company) + Number(iuaran_jkm_company) + Number(premi_bpjskes_company_contract) + Number(iuaran_jht_employee_contract) + Number(iuaran_jp_employee_contract) + Number(premiBPJSKES_contract)
@@ -1629,6 +1630,7 @@ class remunerationHelper {
                     const sisa_kontrak = today.isBefore(startDate)
                         ? endDate.diff(startDate, 'months', true)
                         : endDate.diff(today, 'months', true);
+
                     // const thp = Number(getDetailRemuneration[a]?.dataValues?.salary) || Number(getDetailRemuneration[a]?.dataValues?.employee_master.salary)
                     // formula net_salary dab total_tani sesuai format khusus dan normal
                     let net_salary
@@ -1732,7 +1734,7 @@ class remunerationHelper {
 
 
                 // hapus file lama
-                if (getBatch.files) {
+                if (getBatch?.files) {
                     fs.unlink(getBatch.files?.split(configEnv.base_url)[1], (err) => {
                         if (err) {
                             console.log('Error saat menghapus file:', err);
@@ -1744,6 +1746,8 @@ class remunerationHelper {
 
                 // create file
                 const zipFilePath = path.join(__dirname, '../../public/simulation_remuneration', `${nameProvider}.xlsx`);
+
+
 
                 fs.writeFileSync(zipFilePath, excelBuffer);
 
@@ -1784,6 +1788,7 @@ class remunerationHelper {
 
                 resolve({ error: null, result: { message: 'success' } })
             } catch (error) {
+                console.log(error)
                 reject(error)
             }
         })
@@ -1806,7 +1811,7 @@ class remunerationHelper {
 
                 const url = getPath.files
                 const fileName = url.substring(url.lastIndexOf('/') + 1);
-                const zipFilePath = path.join(__dirname, `../../public/simulation_remuneration/${fileName} `);
+                const zipFilePath = path.resolve(__dirname, '../../public/simulation_remuneration', fileName.trim());
                 resolve({ error: null, result: zipFilePath })
             } catch (error) {
                 console.log(error);
