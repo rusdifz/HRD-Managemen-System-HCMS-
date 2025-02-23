@@ -71,8 +71,6 @@ class payslipQueries {
 
                     // Loop untuk memproses setiap item data
                     for (let a = 0; a < arrData.length; a++) {
-
-
                         // Pengiriman email menggunakan sendEmailHelper
                         const { error, message } = sendEmailHelper.emailPayslipSend({
                             email: arrData[a].data_employee?.employee_data?.email,

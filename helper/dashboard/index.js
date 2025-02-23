@@ -268,6 +268,7 @@ class dashboardHelper {
                 const whereClause = {
                     mitra_id: data?.decoded?.mitraId,
                     is_status: 'active',
+                    role: 'jobseeker',
                 }
 
                 const getMitra = await users.findAll({
@@ -305,6 +306,15 @@ class dashboardHelper {
 
                 if (!getMitra) return resolve({ error: null, result: { message: "error get list" } })
 
+                const summary = {
+                    total_active_talent: getMitra?.length, //talent mitra active
+                    total_registered_talent: 0,
+                    total_talent_in_hirring_process: 0,
+                    total_talent_hired: 0,
+                    total_talent_failed_process: 0
+                }
+
+
                 // get job provider
                 const getJobProvider = await job_provider.findAll({
                     attributes: ['id', 'name']
@@ -313,9 +323,11 @@ class dashboardHelper {
                 // get jobpost
                 const getJobPost = await job_post.findAll({
                     where: {
-                        drafting: false,
-                        status_approve: 'Approved'
-                    }
+                        drafting: "false",
+                        status_approve: 'Approved',
+
+                    },
+                    order: [['createdAt', 'asc']]
                 })
 
                 // get job apply
@@ -329,9 +341,12 @@ class dashboardHelper {
 
 
 
+
+
                 let arrDataTalent = []
                 let arrJobProvider = []
                 for (let a = 0; a < getMitra.length; a++) {
+
 
                     const objData = {
                         id: getMitra[a]?.dataValues?.id,
@@ -348,6 +363,19 @@ class dashboardHelper {
                     //hitung selesi tahun experience
                     const experienceData = getMitra[a]?.dataValues?.data_experience
 
+
+                    // count sumary tracking
+                    const applyJobUser = getApplyJob.filter(applyJobDatas => applyJobDatas?.job_seeker_id == Number(getMitra[a]?.dataValues?.id))
+
+
+                    if (applyJobUser?.length > 0) {
+                        applyJobUser.forEach(trackingDatas => {
+                            if (trackingDatas?.status_step === "tahap 1" || trackingDatas?.status_step === "tahap 2" || trackingDatas?.status_step === "tahap 3" || trackingDatas?.status_step === "tahap 4" || trackingDatas?.status_step === "tahap 5") {
+                                summary.total_talent_in_hirring_process += 1
+                            } else if (trackingDatas?.status_step === "done")
+                                summary.total_talent_hired += 1
+                        });
+                    }
 
                     if (experienceData?.length > 0) {
 
@@ -390,25 +418,36 @@ class dashboardHelper {
                         total_trasaction: 0
                     }
 
-
                     const countJobPost = getJobPost.filter(valJobPost => valJobPost?.job_provider_id === getJobProvider?.[jobProviderLoop]?.id)
 
 
-                    let countApplyJob
+                    let countApplyJob = []
                     if (countJobPost?.length > 0) {
+
 
                         // filter job post berdasarkan job provider
                         countJobPost.forEach(jobPostDatas => {
-                            countApplyJob = getApplyJob.filter(valApplyJob => valApplyJob?.job_post_id === jobPostDatas?.id)
 
+
+                            const countApplyJobs = getApplyJob.filter(valApplyJob => valApplyJob?.job_post_id === jobPostDatas?.id)
+
+                            countApplyJobs.forEach(valJobPost => {
+                                countApplyJob.push({
+                                    id: valJobPost?.id,
+                                    job_seeker_id: valJobPost?.job_seeker_id
+                                })
+                            });
                         });
                     }
 
 
+
                     arrDataTalent.forEach(valTalent => {
 
+                        // console.log(valTalent?.id)
+
                         // filter apply job berdasarkan talent dari mitra
-                        const countApplyJobByTalentId = countApplyJob?.filter(valApplyJobTalent => valApplyJobTalent?.job_seeker_id === valTalent?.id)
+                        const countApplyJobByTalentId = countApplyJob?.filter(valApplyJobTalent => valApplyJobTalent?.job_seeker_id == Number(valTalent?.id))
 
                         // jika ada akan menghitung berdasarkna status step
                         if (countApplyJobByTalentId && countApplyJobByTalentId?.length > 0) {
@@ -428,6 +467,7 @@ class dashboardHelper {
                     });
 
 
+                    // console.log(objDataJobProvider)
 
                     arrJobProvider.push(objDataJobProvider)
 
@@ -456,6 +496,7 @@ class dashboardHelper {
                         data: {
                             paginate: paginate,
                             is_page: page,
+                            summary: summary,
                             job_provider_list: highestProvider,
                             talent_list: arrDataTalent
                         }
