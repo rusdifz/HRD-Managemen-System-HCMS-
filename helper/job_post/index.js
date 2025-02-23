@@ -1096,6 +1096,38 @@ class jobPostHelper {
         })
     }
 
+    static getJobAvail(data) {
+        return new Promise(async (resolve, reject) => {
+            try {
+
+
+                const getAll = await job_post.findAll({
+                    where: {
+                        job_provider_id: data?.decoded?.providerId,
+                        status_approve: "Approved",
+                        status_active: "Active",
+                    },
+                    attributes: ['id', 'job_title', 'start_from_salary', 'end_from_salary']
+                })
+
+                let arrDaya = []
+                getAll.forEach(jobDatas => {
+                    arrDaya.push({
+                        id: jobDatas?.id,
+                        title_job: jobDatas?.title_job,
+                        start_from_salary: Number(jobDatas?.start_from_salary),
+                        end_from_salary: Number(jobDatas?.end_from_salary),
+                    })
+                })
+
+                return resolve({ error: null, result: { message: 'success', data: arrDaya } })
+
+            } catch (error) {
+                reject(error)
+            }
+        })
+    }
+
 
 }
 module.exports = jobPostHelper

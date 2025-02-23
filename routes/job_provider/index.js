@@ -12,6 +12,7 @@ const helpcenterController = require('../../controller/help_center')
 const dashboardController = require('../../controller/dasboard')
 const payslipController = require('../../controller/payslip')
 const masterController = require('../../controller/master')
+const talentController = require('../../controller/talent')
 
 
 
@@ -141,6 +142,14 @@ router.get('/payslip', isJobProvider, payslipController.payslipFromJobProvider)
 // master
 router.get('/master/employee', isJobProvider, masterController.masterEmployee)
 
+
+// talent mitra
+router.get('/talent/mitra', isJobProvider, talentController.getTalentFromJobProvider)
+router.get('/talent/mitra/:user_id', isJobProvider, talentController.getTalentDetailFromJobProvider)
+router.post('/talent/invite', isJobProvider, talentController.inviteTalentFromJobProvider)
+
+// list job avail
+router.get('/job_post', isJobProvider, jobPostController.getJobAvail)
 
 
 

@@ -47,4 +47,51 @@ module.exports = {
         }
     },
 
+    async getTalentFromJobProvider(req, res) {
+        try {
+
+            const { error, result } = await talentHelper.getTalentFromJobProvider({ queries: req?.query })
+
+            if (error) return res.status(400).json(result)
+
+            return res.status(200).json(result)
+
+
+        } catch (error) {
+            res.status(400).json({ message: error?.message })
+        }
+    },
+
+    async getTalentDetailFromJobProvider(req, res) {
+        try {
+
+            const { error, result } = await talentHelper.getTalentDetailFromJobProvider({ params: req?.params })
+
+            if (error) return res.status(400).json(result)
+
+            return res.status(200).json(result)
+
+
+        } catch (error) {
+            res.status(400).json({ message: error?.message })
+        }
+    },
+
+    async inviteTalentFromJobProvider(req, res) {
+        try {
+
+            const { error, result } = await talentHelper.inviteTalentFromJobProvider({ decoded: req?.decoded, body: req?.body })
+
+            if (error) return res.status(400).json(result)
+
+            return res.status(200).json(result)
+
+
+        } catch (error) {
+            res.status(400).json({ message: error?.message })
+        }
+    },
+
+
+
 }
