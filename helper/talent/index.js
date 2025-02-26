@@ -778,7 +778,7 @@ class talentHelper {
                         }
                     })
 
-                    console.log(checked, 'checked')
+
                     if (checked > 0) {
                         return resolve({ error: true, result: { message: `${checkUser?.name} sudah terdapat di job post ini` } })
                     }
