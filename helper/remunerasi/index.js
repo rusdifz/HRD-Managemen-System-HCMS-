@@ -1295,8 +1295,10 @@ class remunerationHelper {
                     const kriling = Number(objDeduction.kliring)
                     const potongan_absen = Number(objDeduction.potonganAbsen)
                     const deduction_lainlain = Number(objDeduction.lain)
-                    const basic_salary = Number(thp) * getCalculete.basic_salary / 100
-                    const tunjangan_posisi = Number(thp) * getCalculete.position_allowance / 100
+                    const persetaseThp = Number(thp) * getCalculete.basic_salary / 100
+                    const basic_salary = Number(persetaseThp) > 5396761 ? Number(persetaseThp) : 5396761
+                    // const tunjangan_posisi = Number(thp) * getCalculete.position_allowance / 100
+                    const tunjangan_posisi = Number(thp) - Number(basic_salary)
                     const iuaran_jkk_company = basic_salary * getCalculete.bpjstk_jkk_company / 100
                     const iuaran_jkm_company = basic_salary * getCalculete.bpjstk_jkm_company / 100
                     const iuaran_jht_company = basic_salary * getCalculete.bpjstk_jht_company / 100
@@ -1306,8 +1308,10 @@ class remunerationHelper {
                     const premiBPJSKES = basic_salary <= 12000000 ? basic_salary * getCalculete.premi_bpjskes_company / 100 : 480000
 
                     // sisa kontrak
-                    const basic_salary_contract = Number(thp) * getCalculeteContract.basic_salary / 100
-                    const tunjangan_posisi_contract = Number(thp) * getCalculeteContract.position_allowance / 100
+                    const basic_salary_contract = Number(persetaseThp) > 5396761 ? Number(persetaseThp) : 5396761
+                    // const basic_salary_contract = Number(thp) * getCalculeteContract.basic_salary / 100
+                    // const tunjangan_posisi_contract = Number(thp) * getCalculeteContract.position_allowance / 100
+                    const tunjangan_posisi_contract = Number(thp) + Number(basic_salary_contract)
                     const iuaran_jkk_company_contract = basic_salary_contract * getCalculeteContract.bpjstk_jkk_company / 100
                     const iuaran_jkm_company_contract = basic_salary_contract * getCalculeteContract.bpjstk_jkm_company / 100
                     const iuaran_jht_company_contract = basic_salary_contract * getCalculeteContract.bpjstk_jht_company / 100
@@ -1326,7 +1330,7 @@ class remunerationHelper {
 
 
                     // counst pajak ter bulanan
-                    const pajak_ter_bulanan = Number(basic_salary) + Number(kompensasi) + Number(bonus) + Number(lembur) + Number(thr) + Number(rapel) + Number(lainlain) + Number(iuaran_jkk_company) + Number(iuaran_jkm_company) + Number(premi_bpjskes_company_contract)
+                    const pajak_ter_bulanan = Number(basic_salary) + Number(tunjangan_posisi) + Number(kompensasi) + Number(bonus) + Number(lembur) + Number(thr) + Number(rapel) + Number(lainlain) + Number(iuaran_jkk_company) + Number(iuaran_jkm_company) + Number(premi_bpjskes_company_contract)
                     // const pajak_ter_bulanan = Number(basic_salary) + Number(kompensasi) + Number(bonus) + Number(lembur) + Number(thr) + Number(rapel) + Number(lainlain) + Number(iuaran_jkk_company) + Number(iuaran_jkm_company) + Number(premi_bpjskes_company_contract) + Number(iuaran_jht_employee_contract) + Number(iuaran_jp_employee_contract) + Number(premiBPJSKES_contract)
                     const pajak_ter_sisa_kontrak = Number(basic_salary_contract) + Number(tunjangan_posisi_contract) + Number(bonus) + Number(lembur) + Number(thr) + Number(rapel) + Number(lainlain) + Number(iuaran_jkk_company_contract) + Number(iuaran_jkm_company_contract)
 
@@ -1468,8 +1472,6 @@ class remunerationHelper {
                         // countGrandTotalPajakTer = Number(pajak_ter_bulanan) * 34 / 100
                         countGrandTotalPajakTer = 34
                     }
-
-
 
                     let countGrandTotalPajakTerSisaKontrak = 0
                     // count total pajak ter bulanan
@@ -1677,38 +1679,38 @@ class remunerationHelper {
                         getDetailRemuneration[a]?.dataValues?.employee_type || '',
                         moment(getDetailRemuneration[a]?.dataValues?.start_date || getDetailRemuneration[a]?.dataValues?.employee_master?.start_date).format('DD MMM YYYY'),
                         moment(getDetailRemuneration[a]?.dataValues?.end_date || getDetailRemuneration[a]?.dataValues?.employee_master?.end_date).format('DD MMM YYYY'),
-                        `'${thp || 0}'`,
+                        `${thp || 0}`,
                         Math.round(sisa_kontrak) || 0,
-                        `'${basic_salary || 0}'`,
-                        `'${tunjangan_posisi || 0}'`,
-                        `'${kompensasi || 0}'`,
-                        `'${thr || 0}'`,
-                        `'${lembur || 0}'`,
-                        `'${rapel || 0}'`,
-                        `'${bonus || 0}'`,
-                        `'${lainlain || 0}'`,
-                        `'${iuaran_jkk_company || 0}'`,
-                        `'${iuaran_jkm_company || 0}'`,
-                        `'${iuaran_jht_company || 0}'`,
-                        `'${iuaran_jp_company || 0}'`,
-                        `'${total_iuran || 0}'`,  // **Tambahkan kutip di sini**
-                        `'${premiBPJSKES || 0}'`,
+                        `${basic_salary || 0}`,
+                        `${tunjangan_posisi || 0}`,
+                        `${kompensasi || 0}`,
+                        `${thr || 0}`,
+                        `${lembur || 0}`,
+                        `${rapel || 0}`,
+                        `${bonus || 0}`,
+                        `${lainlain || 0}`,
+                        `${iuaran_jkk_company || 0}`,
+                        `${iuaran_jkm_company || 0}`,
+                        `${iuaran_jht_company || 0}`,
+                        `${iuaran_jp_company || 0}`,
+                        `${total_iuran || 0}`,  // **Tambahkan kutip di sini**
+                        `${premiBPJSKES || 0}`,
                         `${countGrandTotalPajakTer || 0}%`,
-                        `'${pajak || 0}'`,
-                        `'${kriling || 0}'`,
-                        `'${potongan_absen || 0}'`,
-                        `'${deduction_lainlain || 0}'`,
-                        `'${iuaran_jht_employee || 0}'`,
-                        `'${iuaran_jp_employee || 0}'`,
-                        `'${premi_bpjskes_company || 0}'`,
-                        `'${tot_potongan_gaji || 0}'`,
-                        `'${net_salary || 0}'`,
-                        `'${total_tani || 0}'`
+                        `${pajak || 0}`,
+                        `${kriling || 0}`,
+                        `${potongan_absen || 0}`,
+                        `${deduction_lainlain || 0}`,
+                        `${iuaran_jht_employee || 0}`,
+                        `${iuaran_jp_employee || 0}`,
+                        `${premi_bpjskes_company || 0}`,
+                        `${tot_potongan_gaji || 0}`,
+                        `${net_salary || 0}`,
+                        `${total_tani || 0}`
                     ]);
 
 
                     // row to sheet remuneration sisa kontrak
-                    // dataSheet2.push([a + 1, getDetailRemuneration[a]?.dataValues?.employee_master.employee_data.name, getDetailRemuneration[a]?.dataValues?.employee_type, getDetailRemuneration[a]?.dataValues?.start_date ? moment(getDetailRemuneration[a]?.dataValues?.start_date).format('DD MMM YYYY') : moment(getDetailRemuneration[a]?.dataValues?.employee_master.start_date).format('DD MMM YYYY'), getDetailRemuneration[a]?.dataValues?.end_date ? moment(getDetailRemuneration[a]?.dataValues?.end_date).format('DD MMM YYYY') : moment(getDetailRemuneration[a]?.dataValues?.employee_master.end_date).format('DD MMM YYYY'), Math.round(durasi_kontrak), thp, Math.round(sisa_kontrak), basic_salary_contract.toString(), tunjangan_posisi_contract.toString(), kompensasi.toString(), thr.toString(), lembur.toString(), rapel.toString(), bonus.toString(), lainlain.toString(), iuaran_jkk_company_contract.toString(), iuaran_jkm_company_contract.toString(), iuaran_jht_company_contract.toString(), iuaran_jp_company_contract.toString(), total_iuran_contract.toString(), premiBPJSKES_contract.toString(), `${countGrandTotalPajakTerSisaKontrak}%`, pajak_contract.toString(), kriling.toString(), potongan_absen.toString(), deduction_lainlain.toString(), iuaran_jht_employee_contract.toString(), iuaran_jp_employee_contract.toString(), total_iuran_bpstk_contract.toString(), premi_bpjskes_company_contract.toString(), tot_potongan_gaji_contract.toString(), net_salary_contact.toString(), total_tani_contact.toString(), totals_tani_mount.toString(), subTotal.toString()])
+                    // dataSheet2.push([a + 1, getDetailRemuneration[a]?.dataValues?.employee_master.employee_data.name, getDetailRemuneration[a]?.dataValues?.employee_type, getDetailRemuneration[a]?.dataValues?.start_date ? moment(getDetailRemuneration[a]?.dataValues?.start_date).format(DD MMM YYYY) : moment(getDetailRemuneration[a]?.dataValues?.employee_master.start_date).format(DD MMM YYYY), getDetailRemuneration[a]?.dataValues?.end_date ? moment(getDetailRemuneration[a]?.dataValues?.end_date).format(DD MMM YYYY) : moment(getDetailRemuneration[a]?.dataValues?.employee_master.end_date).format(DD MMM YYYY), Math.round(durasi_kontrak), thp, Math.round(sisa_kontrak), basic_salary_contract.toString(), tunjangan_posisi_contract.toString(), kompensasi.toString(), thr.toString(), lembur.toString(), rapel.toString(), bonus.toString(), lainlain.toString(), iuaran_jkk_company_contract.toString(), iuaran_jkm_company_contract.toString(), iuaran_jht_company_contract.toString(), iuaran_jp_company_contract.toString(), total_iuran_contract.toString(), premiBPJSKES_contract.toString(), `${countGrandTotalPajakTerSisaKontrak}%`, pajak_contract.toString(), kriling.toString(), potongan_absen.toString(), deduction_lainlain.toString(), iuaran_jht_employee_contract.toString(), iuaran_jp_employee_contract.toString(), total_iuran_bpstk_contract.toString(), premi_bpjskes_company_contract.toString(), tot_potongan_gaji_contract.toString(), net_salary_contact.toString(), total_tani_contact.toString(), totals_tani_mount.toString(), subTotal.toString()])
                     dataSheet2.push([
                         a + 1,
                         getDetailRemuneration[a]?.dataValues?.employee_master?.employee_data?.name || '',
@@ -1716,36 +1718,36 @@ class remunerationHelper {
                         moment(getDetailRemuneration[a]?.dataValues?.start_date || getDetailRemuneration[a]?.dataValues?.employee_master?.start_date).format('DD MMM YYYY'),
                         moment(getDetailRemuneration[a]?.dataValues?.end_date || getDetailRemuneration[a]?.dataValues?.employee_master?.end_date).format('DD MMM YYYY'),
                         Math.round(durasi_kontrak) || 0,
-                        `'${thp || 0}'`,
+                        `${thp || 0}`,
                         Math.round(sisa_kontrak) || 0,
-                        `'${basic_salary_contract || 0}'`,
-                        `'${tunjangan_posisi_contract || 0}'`,
-                        `'${kompensasi || 0}'`,
-                        `'${thr || 0}'`,
-                        `'${lembur || 0}'`,
-                        `'${rapel || 0}'`,
-                        `'${bonus || 0}'`,
-                        `'${lainlain || 0}'`,
-                        `'${iuaran_jkk_company_contract || 0}'`,
-                        `'${iuaran_jkm_company_contract || 0}'`,
-                        `'${iuaran_jht_company_contract || 0}'`,
-                        `'${iuaran_jp_company_contract || 0}'`,
-                        `'${total_iuran_contract || 0}'`,
-                        `'${premiBPJSKES_contract || 0}'`,
+                        `${basic_salary_contract || 0}`,
+                        `${tunjangan_posisi_contract || 0}`,
+                        `${kompensasi || 0}`,
+                        `${thr || 0}`,
+                        `${lembur || 0}`,
+                        `${rapel || 0}`,
+                        `${bonus || 0}`,
+                        `${lainlain || 0}`,
+                        `${iuaran_jkk_company_contract || 0}`,
+                        `${iuaran_jkm_company_contract || 0}`,
+                        `${iuaran_jht_company_contract || 0}`,
+                        `${iuaran_jp_company_contract || 0}`,
+                        `${total_iuran_contract || 0}`,
+                        `${premiBPJSKES_contract || 0}`,
                         `${countGrandTotalPajakTerSisaKontrak || 0}%`,
-                        `'${pajak_contract || 0}'`,
-                        `'${kriling || 0}'`,
-                        `'${potongan_absen || 0}'`,
-                        `'${deduction_lainlain || 0}'`,
-                        `'${iuaran_jht_employee_contract || 0}'`,
-                        `'${iuaran_jp_employee_contract || 0}'`,
-                        `'${total_iuran_bpstk_contract || 0}'`,
-                        `'${premi_bpjskes_company_contract || 0}'`,
-                        `'${tot_potongan_gaji_contract || 0}'`,
-                        `'${net_salary_contact || 0}'`,
-                        `'${total_tani_contact || 0}'`,
-                        `'${totals_tani_mount || 0}'`,
-                        `'${subTotal || 0}'`
+                        `${pajak_contract || 0}`,
+                        `${kriling || 0}`,
+                        `${potongan_absen || 0}`,
+                        `${deduction_lainlain || 0}`,
+                        `${iuaran_jht_employee_contract || 0}`,
+                        `${iuaran_jp_employee_contract || 0}`,
+                        `${total_iuran_bpstk_contract || 0}`,
+                        `${premi_bpjskes_company_contract || 0}`,
+                        `${tot_potongan_gaji_contract || 0}`,
+                        `${net_salary_contact || 0}`,
+                        `${total_tani_contact || 0}`,
+                        `${totals_tani_mount || 0}`,
+                        `${subTotal || 0}`
                     ]);
 
                 }
