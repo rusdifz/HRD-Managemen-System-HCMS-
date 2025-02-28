@@ -531,7 +531,7 @@ class authHelper {
                     const fullnameUser = dataUserLogin.fullname
                     const roleUser = dataUserLogin.role
                     const providerId = dataUserLogin.providerId
-                    const userAccess = dataUserLogin.user_access
+                    const userAccess = dataUserLogin.userAccess
                     const mitraId = dataUserLogin.mitra_id
 
                     const accessTokenUser = await jwt.sign({ userId, emailUser, fullnameUser, roleUser, providerId: providerId, userAccess: userAccess, mitraId: mitraId }, configEnv.SECRET)
