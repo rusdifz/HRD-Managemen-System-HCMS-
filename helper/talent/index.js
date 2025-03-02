@@ -437,7 +437,7 @@ class talentHelper {
                     const applyJobUser = getTrackingJob.filter(applyJobDatas => applyJobDatas?.job_seeker_id === getList[a]?.dataValues?.id)
 
                     if (applyJobUser?.length > 0) {
-                        getTrackingProses.forEach(trackingDatas => {
+                        applyJobUser.forEach(trackingDatas => {
                             if (trackingDatas?.status_step === "tahap 1" || trackingDatas?.status_step === "tahap 2" || trackingDatas?.status_step === "tahap 3" || trackingDatas?.status_step === "tahap 4" || trackingDatas?.status_step === "tahap 5") {
                                 summary.total_talent_in_hirring_process += 1
                             } else if (trackingDatas?.status_step === "done")
@@ -625,6 +625,7 @@ class talentHelper {
 
 
             } catch (error) {
+                console.log(error)
                 reject(error)
             }
         })
