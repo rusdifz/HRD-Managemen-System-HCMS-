@@ -38,7 +38,17 @@ module.exports = (sequelize, DataTypes) => {
   }, {
     sequelize,
     modelName: 'employee',
-    freezeTableName: true
+    freezeTableName: true,
+    timestamps: true, // Aktifkan timestamps otomatis
+    hooks: {
+      beforeCreate: (instance) => {
+        instance.createdAt = moment().tz('Asia/Jakarta').toDate();
+        instance.updatedAt = moment().tz('Asia/Jakarta').toDate();
+      },
+      beforeUpdate: (instance) => {
+        instance.updatedAt = moment().tz('Asia/Jakarta').toDate();
+      }
+    }
   });
   return employee;
 };
