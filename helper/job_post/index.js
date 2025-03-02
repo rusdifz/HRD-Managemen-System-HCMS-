@@ -1110,17 +1110,23 @@ class jobPostHelper {
                     attributes: ['id', 'job_title', 'start_from_salary', 'end_from_salary']
                 })
 
-                let arrDaya = []
+                console.log({
+                    job_provider_id: data?.decoded?.providerId,
+                    status_approve: "Approved",
+                    status_active: "Active",
+                })
+                let arrData = []
                 getAll.forEach(jobDatas => {
-                    arrDaya.push({
+                    arrData.push({
                         id: jobDatas?.id,
-                        title_job: jobDatas?.title_job,
+                        job_title: jobDatas?.job_title,
                         start_from_salary: Number(jobDatas?.start_from_salary),
                         end_from_salary: Number(jobDatas?.end_from_salary),
                     })
+
                 })
 
-                return resolve({ error: null, result: { message: 'success', data: arrDaya } })
+                return resolve({ error: null, result: { message: 'success', data: arrData } })
 
             } catch (error) {
                 reject(error)
