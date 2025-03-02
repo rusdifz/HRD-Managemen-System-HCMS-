@@ -2,6 +2,7 @@
 const {
     Model
 } = require('sequelize');
+const moment = require('moment')
 module.exports = (sequelize, DataTypes) => {
     class m_d_merge_all_ta extends Model {
         /**
