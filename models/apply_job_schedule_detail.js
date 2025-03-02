@@ -2,6 +2,7 @@
 const {
   Model
 } = require('sequelize');
+const moment = require('moment')
 module.exports = (sequelize, DataTypes) => {
   class apply_job_schedule_detail extends Model {
     /**
@@ -23,6 +24,7 @@ module.exports = (sequelize, DataTypes) => {
     sequelize,
     modelName: 'apply_job_schedule_detail',
     freezeTableName: true,
+    timestamps: true, // Aktifkan timestamps otomatis
     hooks: {
       beforeCreate: (instance) => {
         instance.createdAt = moment().tz('Asia/Jakarta').toDate();

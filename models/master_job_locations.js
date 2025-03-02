@@ -2,6 +2,7 @@
 const {
     Model
 } = require('sequelize');
+const moment = require('moment')
 module.exports = (sequelize, DataTypes) => {
     class master_job_locations extends Model {
         /**
