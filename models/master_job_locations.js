@@ -25,6 +25,16 @@ module.exports = (sequelize, DataTypes) => {
         modelName: 'master_job_locations',
         freezeTableName: true,
         underscored: true,
+        timestamps: true, // Aktifkan timestamps otomatis
+        hooks: {
+            beforeCreate: (instance) => {
+                instance.create_at = moment().tz('Asia/Jakarta').toDate();
+                instance.updatedAt = moment().tz('Asia/Jakarta').toDate();
+            },
+            beforeUpdate: (instance) => {
+                instance.updated_at = moment().tz('Asia/Jakarta').toDate();
+            }
+        }
     });
     return master_job_locations;
 };

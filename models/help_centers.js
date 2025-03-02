@@ -22,6 +22,16 @@ module.exports = (sequelize, DataTypes) => {
         modelName: 'help_centers',
         freezeTableName: true,
         underscored: true,
+        timestamps: true, // Aktifkan timestamps otomatis
+        hooks: {
+            beforeCreate: (instance) => {
+                instance.created_at = moment().tz('Asia/Jakarta').toDate();
+                instance.updated_at = moment().tz('Asia/Jakarta').toDate();
+            },
+            beforeUpdate: (instance) => {
+                instance.updated_at = moment().tz('Asia/Jakarta').toDate();
+            }
+        }
     });
     return help_centers;
 };
