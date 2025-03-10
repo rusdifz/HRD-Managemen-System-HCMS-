@@ -512,6 +512,8 @@ class authHelper {
                         },
                         attributes: ['inbox', 'remuneration']
                     })
+
+
                     dataUserLogin.userAccess = {
                         inbox: getAccessUser?.inbox,
                         remuneration: getAccessUser?.remuneration,
@@ -533,6 +535,8 @@ class authHelper {
                     const providerId = dataUserLogin.providerId
                     const userAccess = dataUserLogin.userAccess
                     const mitraId = dataUserLogin.mitra_id
+
+                    console.log(userAccess)
 
                     const accessTokenUser = await jwt.sign({ userId, emailUser, fullnameUser, roleUser, providerId: providerId, userAccess: userAccess, mitraId: mitraId }, configEnv.SECRET)
 
@@ -790,6 +794,16 @@ class authHelper {
                     emergency_status: "string",
                 }
                 const checkValidate = validates.validate(data.body, schema)
+
+                let msgvalidate = []
+                let messageResponse
+                if (checkValidate.length > 0) {
+                    for (let i = 0; i < checkValidate.length; i++) {
+                        const validate = checkValidate[i]?.message;
+                        msgvalidate.push({ validate })
+                    }
+                    return res.status(400).json({ message: 'error', error_validate: msgvalidate })
+                }
                 // required cv
                 if (data?.files?.curriculum_vitae?.length < 1) return resolve({ error: true, result: { message: 'curriculum vitae is required' } })
                 // required photo
@@ -802,6 +816,14 @@ class authHelper {
                     passwordGenerate += charset.charAt(randomIndex);
                 }
 
+
+                const checkDuplicateEmail = await users.findOne({
+                    where: {
+                        email: data.body.email,
+                    }
+                })
+
+                if (checkDuplicateEmail) return resolve({ error: true, result: { message: `${data.body.email} sudah terdaftar` } })
 
                 const payloadSend = {
                     name: data.body.fullname,
@@ -980,6 +1002,15 @@ class authHelper {
                 }
                 const checkValidate = validates.validate(data.body, schema)
 
+                let msgvalidate = []
+                if (checkValidate.length > 0) {
+                    for (let i = 0; i < checkValidate.length; i++) {
+                        const validate = checkValidate[i]?.message;
+                        msgvalidate.push({ validate })
+                    }
+                    return res.status(400).json({ message: 'error', error_validate: msgvalidate })
+                }
+
                 // check password 
                 if (req?.body?.confirm_password !== req?.body?.password) return res.status(400).json({ message: 'password dan confirm_password tidak sama' })
 
@@ -989,6 +1020,14 @@ class authHelper {
                 if (data?.files?.photo?.length < 1) return resolve({ error: true, result: { message: 'photo is required' } })
 
 
+                const checkDuplicateEmail = await users.findOne({
+                    where: {
+                        email: data.body.email
+                    }
+                })
+
+
+                if (checkDuplicateEmail) return resolve({ error: true, result: { message: `${data.body.email} sudah terdaftar` } })
 
 
                 const payloadSend = {

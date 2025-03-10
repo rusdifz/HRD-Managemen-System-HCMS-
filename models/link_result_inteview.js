@@ -2,6 +2,7 @@
 const {
   Model
 } = require('sequelize');
+const moment = require('moment')
 module.exports = (sequelize, DataTypes) => {
   class link_result_inteview extends Model {
     /**
@@ -20,7 +21,17 @@ module.exports = (sequelize, DataTypes) => {
   }, {
     sequelize,
     modelName: 'link_result_inteview',
-    freezeTableName: true
+    freezeTableName: true,
+    timestamps: true, // Aktifkan timestamps otomatis
+    hooks: {
+      beforeCreate: (instance) => {
+        instance.createdAt = moment().tz('Asia/Jakarta').toDate();
+        instance.updatedAt = moment().tz('Asia/Jakarta').toDate();
+      },
+      beforeUpdate: (instance) => {
+        instance.updatedAt = moment().tz('Asia/Jakarta').toDate();
+      }
+    }
   });
   return link_result_inteview;
 };

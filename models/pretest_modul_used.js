@@ -2,6 +2,7 @@
 const {
   Model
 } = require('sequelize');
+const moment = require('moment')
 module.exports = (sequelize, DataTypes) => {
   class pretest_modul_used extends Model {
     /**
@@ -20,7 +21,17 @@ module.exports = (sequelize, DataTypes) => {
   }, {
     sequelize,
     modelName: 'pretest_modul_used',
-    freezeTableName: true
+    freezeTableName: true,
+    timestamps: true, // Aktifkan timestamps otomatis
+    hooks: {
+      beforeCreate: (instance) => {
+        instance.createdAt = moment().tz('Asia/Jakarta').toDate();
+        instance.updatedAt = moment().tz('Asia/Jakarta').toDate();
+      },
+      beforeUpdate: (instance) => {
+        instance.updatedAt = moment().tz('Asia/Jakarta').toDate();
+      }
+    }
   });
   return pretest_modul_used;
 };

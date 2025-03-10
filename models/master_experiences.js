@@ -2,6 +2,7 @@
 const {
     Model
 } = require('sequelize');
+const moment = require('moment')
 module.exports = (sequelize, DataTypes) => {
     class master_experiences extends Model {
         /**
@@ -24,6 +25,16 @@ module.exports = (sequelize, DataTypes) => {
         modelName: 'master_experiences',
         freezeTableName: true,
         underscored: true,
+        timestamps: true, // Aktifkan timestamps otomatis
+        hooks: {
+            beforeCreate: (instance) => {
+                instance.created_at = moment().tz('Asia/Jakarta').toDate();
+                instance.updated_at = moment().tz('Asia/Jakarta').toDate();
+            },
+            beforeUpdate: (instance) => {
+                instance.updated_at = moment().tz('Asia/Jakarta').toDate();
+            }
+        }
     });
     return master_experiences;
 };

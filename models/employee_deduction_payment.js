@@ -2,6 +2,7 @@
 const {
   Model
 } = require('sequelize');
+const moment = require('moment')
 module.exports = (sequelize, DataTypes) => {
   class employee_deduction_payment extends Model {
     /**
@@ -24,7 +25,17 @@ module.exports = (sequelize, DataTypes) => {
   }, {
     sequelize,
     modelName: 'employee_deduction_payment',
-    freezeTableName: true
+    freezeTableName: true,
+    timestamps: true, // Aktifkan timestamps otomatis
+    hooks: {
+      beforeCreate: (instance) => {
+        instance.createdAt = moment().tz('Asia/Jakarta').toDate();
+        instance.updatedAt = moment().tz('Asia/Jakarta').toDate();
+      },
+      beforeUpdate: (instance) => {
+        instance.updatedAt = moment().tz('Asia/Jakarta').toDate();
+      }
+    }
   });
   return employee_deduction_payment;
 };

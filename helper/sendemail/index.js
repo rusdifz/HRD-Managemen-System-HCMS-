@@ -81,16 +81,41 @@ class sendEmailHelper {
                     },
                 })
 
+
+
+                // const transporter = nodemailer.createTransport({
+                //     host: "postal.scalaproduct.com",
+                //     port: 25,
+                //     secure: false,
+                //     auth: {
+                //         user: "admin@scalaproduct.com",
+                //         pass: "9DMN4uW2FamwUr5GATRvHtKa",
+                //     },
+                // })
+
+                // await transporter.verify(function (error, success) {
+                //     if (error) {
+                //         console.log(error);
+                //     } else {
+                //         console.log("Server is ready to take our messages");
+                //     }
+                // });
+
+
+
                 const mailDetails = {
+                    // from: `Registrasi <${configEnv.email}>`, // sender address
                     from: `Registrasi <${configEnv.email}>`, // sender address
                     to: data.email, // receiver email
                     subject: 'Selamat Datang di Situs Kami ', // Subject line
                     html: HTML_TEMPLATE(data),
                 }
 
-                const send = await transporter.sendMail(mailDetails);
+                const send = await transporter.sendMail(mailDetails)
                 if (send) {
-                    resolve({ error: null, message: 'success' })
+                    return resolve({ error: null, message: 'success' })
+                } else {
+                    return resolve({ error: true, message: 'error send email' })
                 }
 
             } catch (error) {

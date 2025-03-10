@@ -54,7 +54,7 @@ module.exports = {
                     where: { email: req?.body?.email }
                 })
 
-                if (chekcEmail) return res.status(400).json({ message: 'email sudah terdaftar' })
+                if (chekcEmail) return res.status(400).json({ message: req?.body?.email + ' email sudah terdaftar' })
                 // create new
                 const { result, error } = await authHelper.saveRegis({ body: req.body, files: req.files })
                 if (error) return res.status(400).json({ message: result })

@@ -2,6 +2,7 @@
 const {
     Model
 } = require('sequelize');
+const moment = require('moment')
 module.exports = (sequelize, DataTypes) => {
     class m_d_merge_all_ta extends Model {
         /**
@@ -59,6 +60,16 @@ module.exports = (sequelize, DataTypes) => {
         modelName: 'm_d_merge_all_ta',
         freezeTableName: true,
         underscored: true,
+        timestamps: true, // Aktifkan timestamps otomatis
+        hooks: {
+            beforeCreate: (instance) => {
+                instance.created_at = moment().tz('Asia/Jakarta').toDate();
+                instance.updated_at = moment().tz('Asia/Jakarta').toDate();
+            },
+            beforeUpdate: (instance) => {
+                instance.updated_at = moment().tz('Asia/Jakarta').toDate();
+            }
+        }
     });
     return m_d_merge_all_ta;
 };

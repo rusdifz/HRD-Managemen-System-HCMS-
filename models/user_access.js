@@ -2,6 +2,7 @@
 const {
   Model
 } = require('sequelize');
+const moment = require('moment')
 module.exports = (sequelize, DataTypes) => {
   class user_access extends Model {
     /**
@@ -20,7 +21,17 @@ module.exports = (sequelize, DataTypes) => {
   }, {
     sequelize,
     modelName: 'user_access',
-    freezeTableName: true
+    freezeTableName: true,
+    timestamps: true, // Aktifkan timestamps otomatis
+    hooks: {
+      beforeCreate: (instance) => {
+        instance.createdAt = moment().tz('Asia/Jakarta').toDate();
+        instance.updatedAt = moment().tz('Asia/Jakarta').toDate();
+      },
+      beforeUpdate: (instance) => {
+        instance.updatedAt = moment().tz('Asia/Jakarta').toDate();
+      }
+    }
   });
   return user_access;
 };
