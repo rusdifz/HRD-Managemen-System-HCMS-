@@ -903,14 +903,14 @@ class remunerationHelper {
                         date: `${moment(getRemuneration[a]?.dataValues.createdAt).format('DD MMM YYYY')} || ${moment(getRemuneration[a]?.dataValues.createdAt).format('HH:SS')}`,
                         status: getRemuneration[a]?.is_status
                     }
-                    if (data.status === "reject") {
+                    if (data.status === "rejected") {
 
 
                         // checkFeedback
                         const getFeedback = await remuneration_feedback.findOne({
                             where: {
                                 batch_remuneration_id: getRemuneration[a]?.dataValues.id,
-                                type_feedback: "reject"
+                                type_feedback: { [Op.in]: ['rejected', 'reject'] }
                             },
                             attributes: ['note']
                         })
@@ -1650,17 +1650,18 @@ class remunerationHelper {
                         console.log('normal');
                         // khusus bulanan
                         net_salary = Number(thp) + Number(kompensasi) + Number(bonus) + Number(lembur) + Number(thr) + Number(rapel) + Number(lainlain) - (Number(kriling) + Number(potongan_absen) + Number(deduction_lainlain)) - Number(tot_potongan_gaji)
-                        total_tani = Number(thp) + Number(kompensasi) + Number(bonus) + Number(lembur) + Number(thr) + Number(rapel) + Number(lainlain) + Number(total_iuran) + Number(premiBPJSKES) + Number(pajak) - Number(potongan_absen)
+                        total_tani = Number(thp) + Number(tunjangan_posisi) + Number(kompensasi) + Number(bonus) + Number(lembur) + Number(thr) + Number(rapel) + Number(lainlain) + Number(total_iuran) + Number(premiBPJSKES) + Number(pajak) - (Number(kriling) + Number(potongan_absen) + Number(deduction_lainlain))
                         sum_budget_this_month += total_tani
                         // khusus kontrak
                         net_salary_contact = (Number(thp) + Number(kompensasi) + Number(thr)) - Number(tot_potongan_gaji_contract)
-                        total_tani_contact = (Number(thp) + Number(kompensasi) + Number(thr) + Number(total_iuran_contract) + Number(premiBPJSKES_contract) + Number(pajak_contract)) * Number(sisa_kontrak)
+                        total_tani_contact = Number(thp) + Number(tunjangan_posisi) + Number(kompensasi) + Number(bonus) + Number(lembur) + Number(thr) + Number(rapel) + Number(lainlain) + Number(total_iuran_contract) + Number(premiBPJSKES_contract) + Number(pajak_contract) - (Number(kriling) + Number(potongan_absen) + Number(deduction_lainlain)) * Number(sisa_kontrak)
                         totals_tani_mount += total_tani
                     } else {
                         console.log('khusus');
                         // normal bulanan
                         net_salary = (Number(thp) + Number(kompensasi) + Number(bonus) + Number(lembur) + Number(thr) + Number(rapel) + Number(lainlain)) - Number(tot_potongan_gaji)
-                        total_tani = Number(thp) + Number(kompensasi) + Number(bonus) + Number(lembur) + Number(thr) + Number(rapel) + Number(lainlain) + Number(total_iuran) + Number(premiBPJSKES) + Number(pajak) - Number(potongan_absen)
+                        // total_tani = Number(thp) + Number(kompensasi) + Number(bonus) + Number(lembur) + Number(thr) + Number(rapel) + Number(lainlain) + Number(total_iuran) + Number(premiBPJSKES) + Number(pajak) - Number(potongan_absen)
+                        total_tani = Number(thp) + Number(tunjangan_posisi) + Number(kompensasi) + Number(bonus) + Number(lembur) + Number(thr) + Number(rapel) + Number(lainlain) + Number(total_iuran) + Number(premiBPJSKES) + Number(pajak) + Number(iuaran_jht_employee) + Number(iuaran_jp_employee) - Number(potongan_absen)
                         sum_budget_this_month += total_tani
                         // normal kontrak putriiii
                         net_salary_contact = (Number(thp) + Number(kompensasi) + Number(thr)) - Number(tot_potongan_gaji_contract)
