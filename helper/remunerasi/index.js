@@ -1051,7 +1051,7 @@ class remunerationHelper {
                 if (checkApprove) return resolve({ error: true, result: { message: 'Terdapat Batch Approved pada bulan ini' } })
 
                 // / check jika status nya reject maka akan membuat batch baru
-                if (checkData?.is_status === "reject") {
+                if (checkData?.is_status === "rejected") {
                     // get name jobprovider
                     const getJobProvider = await job_provider.findByPk(data.job_provider_id, {
                         attributes: ['name']
