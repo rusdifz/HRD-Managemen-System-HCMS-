@@ -11,7 +11,7 @@ router.get('/talent/detail/:talent_id', isMitra, talentController.talentDetail)
 router.put('/talent/status/:talent_id', isMitra, talentController.talentUpdateStatus)
 router.post('/talent/registration', isMitra, authController.registrationManualTalent)
 router.get('/talent/registration/template_download', authController.registrationTalentDownloadTemplate)
-router.get('/talent/registration/upload', isMitra, authController.registrationTalentUploadTemplate)
+router.post('/talent/registration/upload', isMitra, authController.registrationTalentUploadTemplate)
 
 // dashboard
 router.get('/dashboard', isMitra, dashboardCobtroller.getDashboardMitra)
