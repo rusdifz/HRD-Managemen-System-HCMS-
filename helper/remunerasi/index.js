@@ -1321,12 +1321,14 @@ class remunerationHelper {
                     // const iuaran_jp_company_contract = basic_salary_contract * getCalculeteContract.bpjstk_jp_company / 100
                     const iuaran_jp_company_contract = Number(basic_salary_contract) > 10042300 ? 10042300 * getCalculeteContract.bpjstk_jp_company / 100 : Number(basic_salary_contract) * getCalculeteContract.bpjstk_jp_company / 100
                     const total_iuran_contract = iuaran_jkk_company_contract + iuaran_jkm_company_contract + iuaran_jht_company_contract + iuaran_jp_company_contract
-                    const premiBPJSKES_contract = basic_salary_contract <= 12000000 ? basic_salary_contract * getCalculeteContract.premi_bpjskes_company / 100 : 480000
-                    // const pajak_contract = (Number(thp) + Number(kompensasi) + Number(rapel)) * getCalculeteContract.tax_company / 100
+                    // const premiBPJSKES_contract = basic_salary_contract <= 12000000 ? basic_salary_contract * getCalculeteContract.premi_bpjskes_company / 100 : 480000
+                    const premiBPJSKES_contract = basic_salary_contract * getCalculeteContract.premi_bpjskes_company / 100
+
                     const iuaran_jht_employee_contract = Number(basic_salary_contract) * getCalculeteContract.bpjstk_jht_employee / 100
                     const iuaran_jp_employee_contract = Number(basic_salary_contract) > 9077600 ? 9077600 * getCalculeteContract.bpjstk_jp_employee / 100 : Number(basic_salary_contract) * getCalculeteContract.bpjstk_jp_employee / 100
                     const total_iuran_bpstk_contract = Number(iuaran_jht_employee_contract) + Number(iuaran_jp_employee_contract)
-                    const premi_bpjskes_company_contract = Number(basic_salary_contract) > 12000000 ? 12000000 * getCalculeteContract.premi_bpjskes_employee / 100 : Number(basic_salary_contract) * getCalculeteContract.premi_bpjskes_employee / 100
+                    // const premi_bpjskes_company_contract = Number(basic_salary_contract) > 12000000 ? 12000000 * getCalculeteContract.premi_bpjskes_employee / 100 : Number(basic_salary_contract) * getCalculeteContract.premi_bpjskes_employee / 100
+                    const premi_bpjskes_company_contract = Number(basic_salary_contract) * getCalculeteContract.premi_bpjskes_employee / 100
                     // const tot_potongan_gaji_contract = Number(kriling) + Number(potongan_absen) + Number(deduction_lainlain) + total_iuran_bpstk_contract + premi_bpjskes_company_contract
                     const tot_potongan_gaji_contract = Number(iuaran_jht_employee_contract) + Number(iuaran_jp_employee_contract) + Number(premi_bpjskes_company_contract)
                     // =========
