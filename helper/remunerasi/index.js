@@ -1295,8 +1295,10 @@ class remunerationHelper {
                     const kriling = Number(objDeduction.kliring)
                     const potongan_absen = Number(objDeduction.potonganAbsen)
                     const deduction_lainlain = Number(objDeduction.lain)
-                    const persetaseThp = Number(thp) * getCalculete.basic_salary / 100
-                    const basic_salary = Number(persetaseThp) > 5396761 ? Number(persetaseThp) : 5396761
+                    // const persetaseThp = Number(thp) * getCalculete.basic_salary / 100
+                    const persetaseThp = Number(thp) * 80 / 100
+                    // const basic_salary = Number(persetaseThp) > 5396761 ? Number(persetaseThp) : 5396761
+                    const basic_salary = Number(persetaseThp) > 5396761 ? Number(persetaseThp) : Number(thp) < 5396761 ? Number(thp) : 0
                     // const tunjangan_posisi = Number(thp) * getCalculete.position_allowance / 100
                     const tunjangan_posisi = Number(thp) - Number(basic_salary)
                     const iuaran_jkk_company = basic_salary * getCalculete.bpjstk_jkk_company / 100
@@ -1308,8 +1310,9 @@ class remunerationHelper {
                     const premiBPJSKES = basic_salary <= 12000000 ? basic_salary * getCalculete.premi_bpjskes_company / 100 : 480000
 
                     // sisa kontrak
-                    const basic_salary_contract = Number(persetaseThp) > 5396761 ? Number(persetaseThp) : 5396761
-                    // const basic_salary_contract = Number(thp) * getCalculeteContract.basic_salary / 100
+                    // const basic_salary_contract = Number(persetaseThp) > 5396761 ? Number(persetaseThp) : 5396761
+                    const basic_salary_contract = Number(persetaseThp) > 5396761 ? Number(persetaseThp) : Number(thp) < 5396761 ? Number(thp) : 0
+
                     // const tunjangan_posisi_contract = Number(thp) * getCalculeteContract.position_allowance / 100
                     const tunjangan_posisi_contract = Number(thp) + Number(basic_salary_contract)
                     const iuaran_jkk_company_contract = basic_salary_contract * getCalculeteContract.bpjstk_jkk_company / 100
