@@ -1616,7 +1616,7 @@ class remunerationHelper {
 
 
                     // const pajak = (Number(thp) + Number(kompensasi) + Number(rapel)) * getCalculete.tax_company / 100
-                    const pajak = (Number(basic_salary) + Number(tunjangan_posisi) + Number(kompensasi) + Number(bonus) + Number(lembur) + Number(thr) + Number(rapel) + Number(lainlain) + Number(iuaran_jkk_company) + Number(iuaran_jkm_company)) * Number(countGrandTotalPajakTer) / 100
+                    const pajak = (Number(basic_salary) + Number(tunjangan_posisi) + Number(kompensasi) + Number(bonus) + Number(lembur) + Number(thr) + Number(rapel) + Number(lainlain) + Number(iuaran_jkk_company) + Number(iuaran_jkm_company) + Number(premiBPJSKES_contract)) * Number(countGrandTotalPajakTer) / 100
                     const pajak_contract = (Number(basic_salary_contract) + Number(tunjangan_posisi_contract) + Number(kompensasi) + Number(bonus) + Number(lembur) + Number(thr) + Number(rapel) + Number(lainlain) + Number(iuaran_jkk_company_contract) + Number(iuaran_jkm_company_contract)) * Number(countGrandTotalPajakTerSisaKontrak) / 100
 
 
