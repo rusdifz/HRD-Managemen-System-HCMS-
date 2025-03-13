@@ -1335,12 +1335,10 @@ class remunerationHelper {
 
 
                     // counst pajak ter bulanan
-                    const pajak_ter_bulanan = Number(basic_salary) + Number(tunjangan_posisi) + Number(kompensasi) + Number(bonus) + Number(lembur) + Number(thr) + Number(rapel) + Number(lainlain) + Number(iuaran_jkk_company) + Number(iuaran_jkm_company) + Number(premi_bpjskes_company_contract)
+                    const pajak_ter_bulanan = Number(basic_salary) + Number(tunjangan_posisi) + Number(kompensasi) + Number(bonus) + Number(lembur) + Number(thr) + Number(rapel) + Number(lainlain) + Number(iuaran_jkk_company) + Number(iuaran_jkm_company) + Number(premiBPJSKES)
                     // const pajak_ter_bulanan = Number(basic_salary) + Number(kompensasi) + Number(bonus) + Number(lembur) + Number(thr) + Number(rapel) + Number(lainlain) + Number(iuaran_jkk_company) + Number(iuaran_jkm_company) + Number(premi_bpjskes_company_contract) + Number(iuaran_jht_employee_contract) + Number(iuaran_jp_employee_contract) + Number(premiBPJSKES_contract)
                     const pajak_ter_sisa_kontrak = Number(basic_salary_contract) + Number(tunjangan_posisi_contract) + Number(bonus) + Number(lembur) + Number(thr) + Number(rapel) + Number(lainlain) + Number(iuaran_jkk_company_contract) + Number(iuaran_jkm_company_contract)
-
-
-
+                    // premi_bpjskes_company_contract
 
                     let countGrandTotalPajakTer = 0
                     // count total pajak ter bulanan
@@ -1796,7 +1794,6 @@ class remunerationHelper {
 
                 // const nameProvider = `${getJobProvider.name.replace(/[.,\s]/g, '')}_${moment(new Date()).format('YYMMDD')}`.toLowerCase();
                 const nameProvider = `${abbreviateCompanyName(getJobProvider.name)}${moment(new Date()).format('MMss')}`
-
 
 
                 // Membuat lembar kerja Excel dari data
