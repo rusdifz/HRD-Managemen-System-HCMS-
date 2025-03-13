@@ -1330,15 +1330,14 @@ class remunerationHelper {
                     // const premi_bpjskes_company_contract = Number(basic_salary_contract) > 12000000 ? 12000000 * getCalculeteContract.premi_bpjskes_employee / 100 : Number(basic_salary_contract) * getCalculeteContract.premi_bpjskes_employee / 100
                     const premi_bpjskes_company_contract = Number(basic_salary_contract) * getCalculeteContract.premi_bpjskes_employee / 100
                     // const tot_potongan_gaji_contract = Number(kriling) + Number(potongan_absen) + Number(deduction_lainlain) + total_iuran_bpstk_contract + premi_bpjskes_company_contract
-                    const tot_potongan_gaji_contract = Number(iuaran_jht_employee_contract) + Number(iuaran_jp_employee_contract) + Number(premi_bpjskes_company_contract)
-                    // =========
-
+                    const tot_potongan_gaji_contract = Number(iuaran_jht_employee_contract) + Number(iuaran_jp_employee_contract) + Number(premi_bpjskes_company_contract) + (Number(kriling) + Number(potongan_absen) + Number(deduction_lainlain))
 
                     // counst pajak ter bulanan
                     const pajak_ter_bulanan = Number(basic_salary) + Number(tunjangan_posisi) + Number(kompensasi) + Number(bonus) + Number(lembur) + Number(thr) + Number(rapel) + Number(lainlain) + Number(iuaran_jkk_company) + Number(iuaran_jkm_company) + Number(premiBPJSKES)
                     // const pajak_ter_bulanan = Number(basic_salary) + Number(kompensasi) + Number(bonus) + Number(lembur) + Number(thr) + Number(rapel) + Number(lainlain) + Number(iuaran_jkk_company) + Number(iuaran_jkm_company) + Number(premi_bpjskes_company_contract) + Number(iuaran_jht_employee_contract) + Number(iuaran_jp_employee_contract) + Number(premiBPJSKES_contract)
                     const pajak_ter_sisa_kontrak = Number(basic_salary_contract) + Number(tunjangan_posisi_contract) + Number(bonus) + Number(lembur) + Number(thr) + Number(rapel) + Number(lainlain) + Number(iuaran_jkk_company_contract) + Number(iuaran_jkm_company_contract)
-                    // premi_bpjskes_company_contract
+
+
 
                     let countGrandTotalPajakTer = 0
                     // count total pajak ter bulanan
@@ -1623,7 +1622,6 @@ class remunerationHelper {
                     const iuaran_jp_employee = Number(basic_salary) > 10042300 ? 10042300 * getCalculete.bpjstk_jp_employee / 100 : Number(basic_salary) * getCalculete.bpjstk_jp_employee / 100
                     const total_iuran_bpstk = Number(iuaran_jht_employee) + Number(iuaran_jp_employee)
                     const premi_bpjskes_company = Number(basic_salary) > 12000000 ? 12000000 * getCalculete.premi_bpjskes_employee / 100 : Number(basic_salary) * getCalculete.premi_bpjskes_employee / 100
-                    // const tot_potongan_gaji = Number(kriling) + Number(potongan_absen) + Number(deduction_lainlain) + total_iuran_bpstk + premi_bpjskes_company
                     const tot_potongan_gaji = Number(iuaran_jht_employee) + Number(iuaran_jp_employee) + Number(premiBPJSKES)
                     // const startDate = getDetailRemuneration[a]?.dataValues?.start_date ? moment(getDetailRemuneration[a]?.dataValues?.start_date).format('YYYY, M, DD') : moment(getDetailRemuneration[a]?.dataValues?.employee_master.start_date).format('YYYY, M, DD')
                     // const endDate = getDetailRemuneration[a]?.dataValues?.end_date ? moment(getDetailRemuneration[a]?.dataValues?.end_date).format('YYYY, M, DD') : moment(getDetailRemuneration[a]?.dataValues?.employee_master.end_date).format('YYYY, M, DD')
@@ -1652,24 +1650,27 @@ class remunerationHelper {
                     if (data?.Access_user?.remuneration === "normal") {
                         console.log('normal');
                         // khusus bulanan
-                        net_salary = Number(thp) + Number(kompensasi) + Number(bonus) + Number(lembur) + Number(thr) + Number(rapel) + Number(lainlain) - (Number(kriling) + Number(potongan_absen) + Number(deduction_lainlain)) - Number(tot_potongan_gaji)
-                        total_tani = Number(thp) + Number(tunjangan_posisi) + Number(kompensasi) + Number(bonus) + Number(lembur) + Number(thr) + Number(rapel) + Number(lainlain) + Number(total_iuran) + Number(premiBPJSKES) + Number(pajak) - (Number(kriling) + Number(potongan_absen) + Number(deduction_lainlain))
+                        net_salary = Number(basic_salary) + Number(kompensasi) + Number(bonus) + Number(lembur) + Number(thr) + Number(rapel) + Number(lainlain) - (Number(kriling) + Number(potongan_absen) + Number(deduction_lainlain)) - Number(tot_potongan_gaji_contract)
+                        total_tani = Number(basic_salary) + Number(tunjangan_posisi) + Number(kompensasi) + Number(bonus) + Number(lembur) + Number(thr) + Number(rapel) + Number(lainlain) + Number(total_iuran) + Number(premiBPJSKES) + Number(pajak) - (Number(kriling) + Number(potongan_absen) + Number(deduction_lainlain))
                         sum_budget_this_month += total_tani
                         // khusus kontrak
-                        net_salary_contact = (Number(thp) + Number(kompensasi) + Number(thr)) - Number(tot_potongan_gaji_contract)
-                        total_tani_contact = Number(thp) + Number(tunjangan_posisi) + Number(kompensasi) + Number(bonus) + Number(lembur) + Number(thr) + Number(rapel) + Number(lainlain) + Number(total_iuran_contract) + Number(premiBPJSKES_contract) + Number(pajak_contract) - (Number(kriling) + Number(potongan_absen) + Number(deduction_lainlain)) * Number(sisa_kontrak)
+                        net_salary_contact = (Number(basic_salary) + Number(kompensasi) + Number(thr)) - Number(tot_potongan_gaji_contract)
+                        total_tani_contact = Number(basic_salary) + Number(tunjangan_posisi) + Number(kompensasi) + Number(bonus) + Number(lembur) + Number(thr) + Number(rapel) + Number(lainlain) + Number(total_iuran_contract) + Number(premiBPJSKES_contract) + Number(pajak_contract) - (Number(kriling) + Number(potongan_absen) + Number(deduction_lainlain)) * Number(sisa_kontrak)
                         totals_tani_mount += total_tani
                     } else {
                         console.log('khusus');
                         // normal bulanan
-                        net_salary = (Number(thp) + Number(kompensasi) + Number(bonus) + Number(lembur) + Number(thr) + Number(rapel) + Number(lainlain)) - Number(tot_potongan_gaji)
-                        // total_tani = Number(thp) + Number(kompensasi) + Number(bonus) + Number(lembur) + Number(thr) + Number(rapel) + Number(lainlain) + Number(total_iuran) + Number(premiBPJSKES) + Number(pajak) - Number(potongan_absen)
-                        total_tani = Number(thp) + Number(tunjangan_posisi) + Number(kompensasi) + Number(bonus) + Number(lembur) + Number(thr) + Number(rapel) + Number(lainlain) + Number(total_iuran) + Number(premiBPJSKES) + Number(pajak) + Number(iuaran_jht_employee) + Number(iuaran_jp_employee) - Number(potongan_absen)
+                        net_salary = Number(basic_salary) + Number(tunjangan_posisi) + Number(kompensasi) + Number(bonus) + Number(lembur) + Number(thr) + Number(rapel) + Number(lainlain) - Number(tot_potongan_gaji_contract)
+                        // total_tani = Number(basic_salary) + Number(kompensasi) + Number(bonus) + Number(lembur) + Number(thr) + Number(rapel) + Number(lainlain) + Number(total_iuran) + Number(premiBPJSKES) + Number(pajak) - Number(potongan_absen)
+                        // total_tani = Number(basic_salary) + Number(tunjangan_posisi) + Number(kompensasi) + Number(bonus) + Number(lembur) + Number(thr) + Number(rapel) + Number(lainlain) + Number(total_iuran) + Number(premiBPJSKES) + Number(pajak) + Number(iuaran_jht_employee) + Number(iuaran_jp_employee) - Number(potongan_absen)
+                        total_tani = Number(basic_salary) + Number(tunjangan_posisi) + Number(kompensasi) + Number(bonus) + Number(lembur) + Number(thr) + Number(rapel) + Number(lainlain) + Number(total_iuran) + Number(premiBPJSKES) + Number(pajak) - (Number(kriling) + Number(potongan_absen) + Number(deduction_lainlain))
                         sum_budget_this_month += total_tani
                         // normal kontrak putriiii
-                        net_salary_contact = (Number(thp) + Number(kompensasi) + Number(thr)) - Number(tot_potongan_gaji_contract)
-                        total_tani_contact = (Number(thp) + Number(kompensasi) + Number(thr) + Number(total_iuran_contract) + Number(premiBPJSKES_contract) + Number(pajak_contract)) * Number(sisa_kontrak)
+                        net_salary_contact = (Number(basic_salary) + Number(kompensasi) + Number(thr)) - Number(tot_potongan_gaji_contract)
+                        total_tani_contact = (Number(basic_salary) + Number(kompensasi) + Number(thr) + Number(total_iuran_contract) + Number(premiBPJSKES_contract) + Number(pajak_contract)) * Number(sisa_kontrak)
                         totals_tani_mount += total_tani
+
+
                     }
                     sum_budget_count_contract += total_tani_contact
                     const subTotal = Number(total_tani_contact) + Number(sisa_kontrak)
@@ -1707,7 +1708,7 @@ class remunerationHelper {
                         `${iuaran_jht_employee || 0}`,
                         `${iuaran_jp_employee || 0}`,
                         `${premi_bpjskes_company || 0}`,
-                        `${tot_potongan_gaji || 0}`,
+                        `${tot_potongan_gaji_contract || 0}`,
                         `${net_salary || 0}`,
                         `${total_tani || 0}`
                     ]);
