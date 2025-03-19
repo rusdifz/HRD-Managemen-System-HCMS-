@@ -862,6 +862,8 @@ class questionHelper {
         return new Promise(async (resolve, reject) => {
             try {
 
+
+
                 // get seeker data
                 const getJobSeekerDatas = await job_seeker.findOne({
                     where: {
@@ -886,7 +888,7 @@ class questionHelper {
                 const checkAnsware = await apply_job_answer.findOne({
                     where: {
                         job_seeker_id: data?.decoded?.userId,
-                        pretest_question_id: data.body.pretest_question_id.Date,
+                        pretest_question_id: data.body.pretest_question_id,
                         job_specialist_id: getJobSpesialist?.id
                     }
                 })
@@ -940,6 +942,7 @@ class questionHelper {
                 if (sttsPost) return resolve({ error: null, result: { message: 'success' } })
 
             } catch (error) {
+
                 reject(error)
             }
         })
