@@ -917,7 +917,7 @@ class questionHelper {
 
                     console.log({ log_answer: 'Update' })
                     // sudah melakuan jawaban jadi update
-                    if (data.files.file_answer) {
+                    if (data?.files?.file_answer) {
                         if (checkAnsware?.file) {
                             console.log(checkAnsware?.file?.split(configEnv.base_url)[1]);
                             fs.unlink(checkAnsware?.file?.split(configEnv.base_url)[1], (err) => {
