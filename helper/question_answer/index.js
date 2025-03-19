@@ -906,8 +906,8 @@ class questionHelper {
                         job_seeker_id: data?.decoded?.userId,
                         pretest_question_id: data.body.pretest_question_id,
                         pretest_modul_detail_id: data.body?.pretest_modul_detail_id,
-                        answer: data.body.answer ? data.body.answer : null,
-                        file: data.files.file_answer ? configEnv.base_url + data.files.file_answer[0].path : null,
+                        answer: data?.body?.answer ? data?.body?.answer : null,
+                        file: data?.files?.file_answer ? configEnv.base_url + data?.files?.file_answer?.[0]?.path : null,
                         job_specialist_id: getJobSpesialist?.id
                     }
 
