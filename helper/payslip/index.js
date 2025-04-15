@@ -21,6 +21,22 @@ class payslipQueries {
                     if (!checkValidProductDigital) return resolve({ error: true, result: { message: "product_digital_id invalid" } });
                 }
 
+
+                // get employee
+                const getEmployee = await models['employee'].findAll({
+                    where:{
+                        is_active:'true',
+                    },
+                    include:[
+                        {
+                            model:models['users'],as:'employee_data',
+                            attributes:['id','email']
+                        }
+                    ]
+                })
+
+                console.log(getEmployee)
+
                 let arrData = [];
                 let page = 1;
                 const perPage = 100;
@@ -31,33 +47,26 @@ class payslipQueries {
                         tahun: moment().year().toString()
                     };
 
-                    if (data?.queries?.product_digital_id) whereClause.product_digital_id = data?.queries?.product_digital_id;
+
+                    if(data?.queries?.product_digital_id){
+                        whereClause.product_digital_id = data?.queries?.product_digital_id;
+                     }
+                     
+
                     // if (data?.queries?.year) whereClause.tahun = data?.queries?.year;
                     if (data?.body?.month) whereClause.bulan = data?.body?.month;
 
                     return await models['m_d_merge_all_ta'].findAll({
                         where: whereClause,
-                        include: [
-                            { model: models['job_provider'], as: 'data_product_digital' },
-                            {
-                                model: models['employee'], as: 'data_employee',
-                                include: [
-                                    {
-                                        model: models['users'], as: 'employee_data',
-                                        include: [{ model: models['job_seeker'], as: 'data_job_seeker' }]
-                                    },
-                                    { model: models['master_job_levels'], as: 'job_level', attributes: ['id', 'job_level_name'] },
-                                    { model: models['master_job_specialists'], as: 'job_specialist', attributes: ['id', 'job_specialist_name'] }
-                                ]
-                            }
-                        ],
                         limit: perPage,
                         offset: (page - 1) * perPage,
                     });
                 };
 
+
                 // Ambil data untuk halaman pertama
                 let getData = await fetchData(page);
+                
                 arrData = [...arrData, ...getData];
 
                 // Loop untuk mengambil semua halaman
@@ -71,12 +80,17 @@ class payslipQueries {
 
                     // Loop untuk memproses setiap item data
                     for (let a = 0; a < arrData.length; a++) {
+
+                        // filter employee
+                        // const findEmployee
+
+                        // console.log(arrData[a],'==')
                         // Pengiriman email menggunakan sendEmailHelper
-                        const { error, message } = sendEmailHelper.emailPayslipSend({
-                            email: arrData[a].data_employee?.employee_data?.email,
-                            urlFile: configEnv?.base_url_file_payslip + 'payslip/admin/' + arrData[a]?.id
-                        });
-                        if (error) return resolve({ error: true, result: message });
+                        // const { error, message } = sendEmailHelper.emailPayslipSend({
+                        //     email: arrData[a].data_employee?.employee_data?.email,
+                        //     urlFile: configEnv?.base_url_file_payslip + 'payslip/admin/' + arrData[a]?.id
+                        // });
+                        // if (error) return resolve({ error: true, result: message });
                     }
 
                     return resolve({ error: null, result: { message: 'success' } });
@@ -85,6 +99,7 @@ class payslipQueries {
                 }
 
             } catch (error) {
+                console.log(error)
                 reject(error);
             }
         });

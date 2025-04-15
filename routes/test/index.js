@@ -9,34 +9,34 @@ const cron = require('node-cron')
 router.get('/', async (req, res) => {
 
 
-    const countProv = await axios({
-        method: 'get',
-        url: 'https://zulham.ahlitani.com/geo/v1/prov/page'
-    })
-    let dataArr = []
-    for (let a = 0; a < countProv.data.page; a++) {
-        const apiProv = await axios({
-            method: 'get',
-            url: `https://zulham.ahlitani.com/geo/v1/prov?page=${a}`,
-        });
+    // const countProv = await axios({
+    //     method: 'get',
+    //     url: 'https://zulham.ahlitani.com/geo/v1/prov/page'
+    // })
+    // let dataArr = []
+    // for (let a = 0; a < countProv.data.page; a++) {
+    //     const apiProv = await axios({
+    //         method: 'get',
+    //         url: `https://zulham.ahlitani.com/geo/v1/prov?page=${a}`,
+    //     });
 
-        const response = apiProv.data
-        let objProv
-        for (let b = 0; b < response.length; b++) {
-            const element = response[b];
-            const propertie = element.provFeature.features
-            propertie.forEach(valProperty => {
-                objProv = {
-                    prov_name: valProperty.properties.Name
-                }
+    //     const response = apiProv.data
+    //     let objProv
+    //     for (let b = 0; b < response.length; b++) {
+    //         const element = response[b];
+    //         const propertie = element.provFeature.features
+    //         propertie.forEach(valProperty => {
+    //             objProv = {
+    //                 prov_name: valProperty.properties.Name
+    //             }
 
-                console.log(objProv);
-            });
+    //             console.log(objProv);
+    //         });
 
-        }
-        dataArr.push(objProv)
-    }
-    res.status(200).json({ message: 'success', data: dataArr })
+    //     }
+    //     dataArr.push(objProv)
+    // }
+    // res.status(200).json({ message: 'success', data: dataArr })
     // cron.schedule('* * * * * *', () => {
     //     console.log('running a task every minute', moment(new Date()).format('mm-ss'));
     // });

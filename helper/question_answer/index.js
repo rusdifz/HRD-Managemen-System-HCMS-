@@ -862,6 +862,8 @@ class questionHelper {
         return new Promise(async (resolve, reject) => {
             try {
 
+
+
                 // get seeker data
                 const getJobSeekerDatas = await job_seeker.findOne({
                     where: {
@@ -886,7 +888,7 @@ class questionHelper {
                 const checkAnsware = await apply_job_answer.findOne({
                     where: {
                         job_seeker_id: data?.decoded?.userId,
-                        pretest_question_id: data.body.pretest_question_id.Date,
+                        pretest_question_id: data.body.pretest_question_id,
                         job_specialist_id: getJobSpesialist?.id
                     }
                 })
@@ -904,8 +906,8 @@ class questionHelper {
                         job_seeker_id: data?.decoded?.userId,
                         pretest_question_id: data.body.pretest_question_id,
                         pretest_modul_detail_id: data.body?.pretest_modul_detail_id,
-                        answer: data.body.answer ? data.body.answer : null,
-                        file: data.files.file_answer ? configEnv.base_url + data.files.file_answer[0].path : null,
+                        answer: data?.body?.answer ? data?.body?.answer : null,
+                        file: data?.files?.file_answer ? configEnv.base_url + data?.files?.file_answer?.[0]?.path : null,
                         job_specialist_id: getJobSpesialist?.id
                     }
 
@@ -915,7 +917,7 @@ class questionHelper {
 
                     console.log({ log_answer: 'Update' })
                     // sudah melakuan jawaban jadi update
-                    if (data.files.file_answer) {
+                    if (data?.files?.file_answer) {
                         if (checkAnsware?.file) {
                             console.log(checkAnsware?.file?.split(configEnv.base_url)[1]);
                             fs.unlink(checkAnsware?.file?.split(configEnv.base_url)[1], (err) => {
@@ -940,6 +942,7 @@ class questionHelper {
                 if (sttsPost) return resolve({ error: null, result: { message: 'success' } })
 
             } catch (error) {
+
                 reject(error)
             }
         })
