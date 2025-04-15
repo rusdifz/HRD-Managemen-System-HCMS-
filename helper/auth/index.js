@@ -1,6 +1,6 @@
 const Validator = require("fastest-validator");
 const validates = new Validator();
-const { sequelize, job_seeker, experience_job_seeker, education_job_seeker, certificate_job_seeker, document_job_seeker, job_provider, users, user_access, employee, master_job_levels, master_job_specialists } = require("../../models/index")
+const { sequelize, job_seeker, experience_job_seeker, education_job_seeker, certificate_job_seeker, document_job_seeker, job_provider, users, user_access, employee, master_job_levels, master_job_specialists,mitra } = require("../../models/index")
 const { nanoid } = require('nanoid');
 const { v4: uuidv4 } = require('uuid');
 const sha256 = require('sha256');
@@ -794,6 +794,7 @@ class authHelper {
                     emergency_status: "string",
                 }
                 const checkValidate = validates.validate(data.body, schema)
+                
 
                 let msgvalidate = []
                 let messageResponse
@@ -999,9 +1000,11 @@ class authHelper {
                     emergency_number: "string",
                     emergency_name: "string",
                     emergency_status: "string",
+                    mitra_id: "string",
                 }
                 const checkValidate = validates.validate(data.body, schema)
 
+            
                 let msgvalidate = []
                 if (checkValidate.length > 0) {
                     for (let i = 0; i < checkValidate.length; i++) {
@@ -1010,6 +1013,16 @@ class authHelper {
                     }
                     return res.status(400).json({ message: 'error', error_validate: msgvalidate })
                 }
+
+
+                const MitraIdValidate= await mitra.findOne({
+                    where:{
+                        id:data?.body?.mitra_id,
+                        is_active:0,
+                    }
+                })
+
+                if(!MitraIdValidate) return resolve({error:true, result:{message:'mitra_id invalid'}})
 
                 // check password 
                 if (req?.body?.confirm_password !== req?.body?.password) return res.status(400).json({ message: 'password dan confirm_password tidak sama' })
