@@ -71,6 +71,7 @@ router.put('/biodata', isJobSeeker, employeeController.updateEmployeeBiodata)
 
 // payslip
 router.get('/payslip', isJobSeeker, payslipController.payslipFromSeeker)
+router.get('/public/payslip/:payslip_id', payslipController.publicPayslipFromSeeker)
 
 // pretest admin
 router.get('/pretest_admin', isJobSeeker, questionController.getPretestAdmin)
