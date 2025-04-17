@@ -11,7 +11,7 @@ module.exports = (sequelize, DataTypes) => {
          * The `models/index` file will call this method automatically.
          */
         static associate(models) {
-            // m_d_merge_all_ta.belongsTo(models.job_provider, { foreignKey: 'product_digital_id', as: 'data_product_digital' })
+            m_d_merge_all_ta.belongsTo(models.job_provider, { foreignKey: 'product_digital_id', as: 'data_product_digital' })
             // m_d_merge_all_ta.belongsTo(models.employee, { foreignKey: 'employee_id', as: 'data_employee' })
         }
     }

@@ -25,7 +25,7 @@ class payslipQueries {
                 // get employee
                 const getEmployee = await models['employee'].findAll({
                     where:{
-                        is_active:'true',
+                        is_active:'active',
                     },
                     include:[
                         {
@@ -35,7 +35,7 @@ class payslipQueries {
                     ]
                 })
 
-                console.log(getEmployee)
+        
 
                 let arrData = [];
                 let page = 1;
@@ -76,15 +76,34 @@ class payslipQueries {
                     if (getData?.length > 0) arrData = [...arrData, ...getData];
                 }
 
+                // send email
+                const sendEmail =async(data)=>{
+                        console.log(data,'in sendEmailFunct')
+                         const { error, message } =  await sendEmailHelper.emailPayslipSend({
+                                email: data?.email,
+                                urlFile: configEnv?.base_url_file_payslip + 'payslip/admin/' + data?.urlFile
+                            });
+                        if (error) return resolve({ error: true, result: message });
+                        return true
+                }
+
                 if (arrData && arrData.length > 0) {
 
                     // Loop untuk memproses setiap item data
                     for (let a = 0; a < arrData.length; a++) {
 
-                        // filter employee
-                        // const findEmployee
+                        // filter employee = 
+                        const findEmployee=getEmployee.find(employeData=>employeData?.registration_number_employees===arrData?.[a]?.nik_metranet)
+                        // const findEmployee=getEmployee.find((employeData)=>{console.log(employeData?.registration_number_employees)})
 
-                        // console.log(arrData[a],'==')
+      
+
+
+                        await sendEmail({
+                            email: findEmployee?.employee_data?.email,
+                            urlFile: configEnv?.base_url_file_payslip + 'payslip/admin/' + arrData[a]?.id
+                        })
+                        
                         // Pengiriman email menggunakan sendEmailHelper
                         // const { error, message } = sendEmailHelper.emailPayslipSend({
                         //     email: arrData[a].data_employee?.employee_data?.email,
@@ -198,6 +217,30 @@ class payslipQueries {
                 console.log(error)
                 reject(error)
             }
+        })
+    }
+
+    static publicPayslipFromSeeker(data){
+        return new Promise(async(resolve,reject)=>{
+          
+            const getData= await models['m_d_merge_all_ta'].findOne({
+                where:{
+                    id:data?.params?.payslip_id
+                },
+                include:[
+                    {
+                        model:models['job_provider'],as:'data_product_digital',
+                        attributes:['name']
+                    }
+                ],
+                attributes:['id','tahun','bulan','jenis_client','client','skema','employment_status','nik_metranet','name','gaji_pokok','tunjangan_posisi','tunjangan_kompetensi','overtime','rapel_gaji','kompensasi_akhir_kontrak','thr','performance_bonus','lain_lain','keterangan_lain_lain','potongan_absen','pengiriman_fasilitas_kantor','other_1','other_2','premi_karyawan','premi_perusahaan','jht_karyawan','jp_karyawan','total_karyawan','jkk_perusahaan','jht_perusahaan','jp_perusahaan','jkm_perusahaan','total_perusahaan','pajak','kriling','total_allowance','total_deduction','tanggungan_perusahaan','nett_salary','total_biaya','total_bpjs_perusahaan']
+            })
+
+            if(!getData) return resolve({error:true, result:{message:'id invalid'}})
+            
+            return resolve({error:null, result:{message:'success',data:getData}})
+
+                
         })
     }
 
