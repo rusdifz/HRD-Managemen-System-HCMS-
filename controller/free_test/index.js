@@ -74,7 +74,7 @@ module.exports = {
                 category_id: "string",
                 type: "string",
                 title_test: "string",
-                instructions: "string",
+                instructions: { type: "string", min: 3, max: 2000 },
                 logo: "string",
                 duration: "string",
                 deadline: "string",
