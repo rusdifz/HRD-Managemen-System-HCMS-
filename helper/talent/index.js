@@ -4,6 +4,10 @@ const moment = require('moment')
 const { v4: uuidv4 } = require('uuid');
 const Sequelize = require('sequelize');
 const Op = Sequelize.Op;
+const { nanoid } = require('nanoid');
+const configEnv = process.env
+const path = require('path')
+const fs = require('fs');
 
 class talentHelper {
 
@@ -176,6 +180,211 @@ class talentHelper {
                 return resolve({ error: null, result: { message: 'success' } })
 
             } catch (error) {
+                reject(error)
+            }
+        })
+    }
+
+    static talentUpdateData(data){
+        return new Promise(async(resolve, reject)=>{
+            try {
+
+               const chechData = await models['users'].findOne({
+                    where: {
+                        id: data.params?.talent_id,
+                        mitra_id:data?.decoded?.mitraId
+                        
+                    }
+                })
+                if (!chechData) {
+                    return resolve({ result: 'id tidak valid', error: true })
+                }
+
+                const payloadSend = {
+                    name: data.body.fullname,
+                }
+
+                const updateUser = await chechData.update(payloadSend)
+                if (!updateUser) {
+                    return resolve({ result: 'tambah data gagal', error: true })
+                }
+                const payload = {
+                    gender: data.body.gender,
+                    place_birth: data.body.place_birth,
+                    date_birth: moment(data.body.date_birth).format('YYYY-MM-DD h:mm:ss'),
+                    linkedin: data.body.linkedin,
+                    handphone: data.body.handphone,
+                    residential_address: data.body.residential_address,
+                    address_on_identity_card: data.body.address_on_identity_card,
+                    marital_status: data.body.marital_status,
+                    identity_number: data.body.identity_number,
+                    npwp_number: data.body.npwp_number,
+                    bpjskes: data.body.bpjskes,
+                    bpjstik: data.body.bpjstik,
+                    bank_account_number: data.body.bank_account_number,
+                    bank_account_name: data.body.bank_account_name,
+                    bank_name: data.body.bank_name,
+                    emergency_number: data.body.emergency_number,
+                    emergency_name: data.body.emergency_name,
+                    emergency_status: data.body.emergency_status,
+                    scope: data.body.scope,
+                    work_position: data.body.work_position,
+                    salary_exspectation: data.body.salary_exspectation,
+                    bootcamp: data.body.bootcamp,
+                }
+
+                // update to table job_seeker
+                const updateJobSeeker = await models['job_seeker'].update(payload, {
+                    where: { user_id:data.params?.talent_id }
+                })
+                if (!updateJobSeeker) {
+                    return resolve({ result: 'tambah data gagal', error: true })
+                }
+
+                // // add experience
+                if (data?.body?.department && data?.body?.department.length > 0) {
+                    // hapus data lama 
+                    const deleteExperienceOld = await models['experience_job_seeker'].destroy({
+                        where: { job_seeker_id: data.params?.talent_id }
+                    })
+
+                    for (let i = 0; i < data?.body?.department?.length; i++) {
+
+                        const saveExperience = await models['experience_job_seeker'].create({
+                            id: nanoid(),
+                            job_seeker_id: data.params?.talent_id,
+                            department: data?.body?.department[i],
+                            company_name: data?.body?.company_name[i],
+                            employment_contract: data?.body?.employment_contract[i],
+                            start_working: moment(data?.body?.start_working[i]).format('YYYY-MM-DD h:mm:ss'),
+                            end_working: data?.body?.end_working[i] ? moment(data?.body?.end_working[i]).format('YYYY-MM-DD h:mm:ss') : null,
+                            location: data?.body?.location[i]
+                        })
+                    }
+                }
+
+                // // add education
+                if (data?.body?.institute_name && data?.body?.institute_name.length > 0) {
+                    // hapus data lama 
+                    const deleteEducationOld = await models['education_job_seeker'].destroy({
+                        where: { job_seeker_id: data.params?.talent_id }
+                    })
+                    for (let i = 0; i < data?.body?.institute_name?.length; i++) {
+                        console.log(data?.body?.institute_name[i]);
+                        const saveEdication = await models['education_job_seeker'].create({
+                            id: nanoid(),
+                            job_seeker_id: data.params?.talent_id,
+                            institute_name: data?.body?.institute_name?.[i],
+                            degree: data?.body?.degree[i],
+                            education_program: data?.body?.education_program[i],
+                            start_study: data?.body?.start_study?.[i] ? moment(data?.body?.start_study?.[i]).format('YYYY-MM-DD h:mm:ss') : null,
+                            end_study: data?.body?.end_study?.[i] ? moment(data?.body?.end_study?.[i]).format('YYYY-MM-DD h:mm:ss') : null,
+                            ipk: data?.body?.ipk[i]
+                        })
+                    }
+                }
+
+                // // // add certificate 
+                if (data?.body?.certificate_name) {
+                    const deleteCertificateOld = await models['certificate_job_seeker'].destroy({
+                        where: { job_seeker_id: data.params?.talent_id }
+                    })
+                    for (let i = 0; i < data?.body?.certificate_name?.length; i++) {
+                        console.log(data?.body?.certificate_name[i]);
+                        const saveEdication = await models['certificate_job_seeker'].create({
+                            id: nanoid(),
+                            job_seeker_id: data.params?.talent_id,
+                            certificate_name: data?.body?.certificate_name[i],
+                            organizer: data?.body?.organizer[i],
+                            scores: data?.body?.scores[i],
+                            certificate_year: data?.body?.certificate_year[i],
+                        })
+                    }
+                }
+
+                   // // add document
+                if (data?.files) {
+                    console.log('ada fiels');
+                    // hapus data lama
+                    const getDataDocument = await models['document_job_seeker'].findOne({
+                        where: {
+                            job_seeker_id:  data.params?.talent_id
+                        }
+                    })
+
+
+                    if (data.files.curriculum_vitae) {
+                        if (getDataDocument?.curriculum_vitae) {
+                            fs.unlink(getDataDocument?.curriculum_vitae?.split(configEnv.base_url)[1], (err) => {
+                                if (err) {
+                                    console.error('Error saat menghapus file:', err);
+                                    return;
+                                }
+                                console.log('hapus file success dan update success');
+                            });
+                        }
+                    }
+                    if (data.files.photo) {
+                        if (getDataDocument?.photo) {
+                            fs.unlink(getDataDocument?.photo?.split(configEnv.base_url)[1], (err) => {
+                                if (err) {
+                                    console.error('Error saat menghapus file:', err);
+                                    return;
+                                }
+                                console.log('hapus file success dan update success');
+                            });
+                        }
+                    }
+                    if (data.files.ktp) {
+                        if (getDataDocument?.ktp) {
+                            fs.unlink(getDataDocument?.ktp?.split(configEnv.base_url)[1], (err) => {
+                                if (err) {
+                                    console.error('Error saat menghapus file:', err);
+                                    return;
+                                }
+                                console.log('hapus file success dan update success');
+                            });
+                        }
+                    }
+                    if (data.files.kk) {
+                        if (getDataDocument?.kk) {
+                            fs.unlink(getDataDocument?.kk?.split(configEnv.base_url)[1], (err) => {
+                                if (err) {
+                                    console.error('Error saat menghapus file:', err);
+                                    return;
+                                }
+                                console.log('hapus file success dan update success');
+                            });
+                        }
+                    }
+                    if (data.files.npwp) {
+                        if (getDataDocument?.npwp) {
+                            fs.unlink(getDataDocument?.npwp?.split(configEnv.base_url)[1], (err) => {
+                                if (err) {
+                                    console.error('Error saat menghapus file:', err);
+                                    return;
+                                }
+                                console.log('hapus file success dan update success');
+                            });
+                        }
+                    }
+                     await getDataDocument.destroy()
+                    const payloadDocument = {
+                        id: nanoid(),
+                        job_seeker_id:  data.params?.talent_id,
+                        curriculum_vitae: data.files.curriculum_vitae ? configEnv.base_url + data.files.curriculum_vitae?.[0].path : null,
+                        photo: data.files.photo ? configEnv.base_url + data.files.photo?.[0].path : null,
+                        ktp: data.files.ktp ? configEnv.base_url + data.files.ktp?.[0].path : null,
+                        kk: data.files.kk ? configEnv.base_url + data.files.kk?.[0].path : null,
+                        npwp: data.files.npwp ? configEnv.base_url + data.files.npwp?.[0].path : null,
+                        bpjs: data.files.bpjs ? configEnv.base_url + data.files.bpjs?.[0].path : null,
+                    }
+                    const saveDocument = await models['document_job_seeker'].create(payloadDocument)
+                }
+
+                return resolve({error:null, result:{message:"success"}})
+            } catch (error) {
+                console.log(error)
                 reject(error)
             }
         })
