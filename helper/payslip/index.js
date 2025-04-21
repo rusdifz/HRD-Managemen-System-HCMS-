@@ -81,7 +81,7 @@ class payslipQueries {
                         console.log(data,'in sendEmailFunct')
                          const { error, message } =  await sendEmailHelper.emailPayslipSend({
                                 email: data?.email,
-                                urlFile: configEnv?.base_url_file_payslip + 'payslip/admin/' + data?.urlFile
+                                urlFile: configEnv?.base_url_file_payslip + data?.user_id
                             });
                         if (error) return resolve({ error: true, result: message });
                         return true
@@ -101,7 +101,7 @@ class payslipQueries {
 
                         await sendEmail({
                             email: findEmployee?.employee_data?.email,
-                            urlFile: configEnv?.base_url_file_payslip + 'payslip/admin/' + arrData[a]?.id
+                            user_id: arrData[a]?.id
                         })
                         
                         // Pengiriman email menggunakan sendEmailHelper
