@@ -23,7 +23,7 @@ module.exports = (sequelize, DataTypes) => {
     category_id: DataTypes.STRING,
     type: DataTypes.STRING,
     title_test: DataTypes.STRING,
-    instructions: DataTypes.STRING,
+    instructions: DataTypes.STRING(2000),
     logo: DataTypes.STRING,
     duration: DataTypes.STRING,
     deadline: DataTypes.DATE,

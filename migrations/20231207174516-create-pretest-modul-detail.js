@@ -21,7 +21,7 @@ module.exports = {
         type: Sequelize.STRING
       },
       instructions: {
-        type: Sequelize.STRING
+        type: Sequelize.STRING(2000)
       },
       logo: {
         type: Sequelize.STRING
