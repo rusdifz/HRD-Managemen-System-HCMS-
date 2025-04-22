@@ -63,7 +63,11 @@ class jobPostHelper {
                                 }
                             ],
                             attributes: ['id']
-                        },
+                        },{
+                            model:job_provider,as:'data_job_provider',
+                            attributes:['id','name']
+
+                        }
                     ],
                     order: [['createdAt', 'desc']],
                     attributes: ['id', 'job_title', 'job_type', 'start_date', 'end_date', 'job_level_id', 'number_of_candidates', 'workplace_type', 'start_from_salary', 'end_from_salary', 'description', 'start_post', 'closed_post', 'status_approve', 'drafting']
