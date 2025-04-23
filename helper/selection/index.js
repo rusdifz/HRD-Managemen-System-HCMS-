@@ -615,7 +615,8 @@ class selectionHelper {
                 // count question
                 const { count, rows } = await freetest_question.findAndCountAll({
                     where: {
-                        pretest_modul_detail_id: data.pretest_modul_detail_id
+                        pretest_modul_detail_id: data.pretest_modul_detail_id,
+                        deletedAt:null
                     }
                 })
 
