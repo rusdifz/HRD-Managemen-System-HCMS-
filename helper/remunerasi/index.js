@@ -967,7 +967,8 @@ class remunerationHelper {
 
                 // update status 
                 const updateStatus = await checkStatus.update({
-                    is_status: isStatus
+                    is_status: isStatus,
+                    type_setting_document:'semua'
                 })
 
                 if (!updateStatus) {
