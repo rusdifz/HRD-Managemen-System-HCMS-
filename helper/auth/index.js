@@ -1011,7 +1011,8 @@ class authHelper {
                         const validate = checkValidate[i]?.message;
                         msgvalidate.push({ validate })
                     }
-                    return res.status(400).json({ message: 'error', error_validate: msgvalidate })
+                    // return res.status(400).json({ message: 'error', error_validate: msgvalidate })
+                    return resolve({error:true, result:{essage: 'error', error_validate: msgvalidate }})
                 }
 
 
