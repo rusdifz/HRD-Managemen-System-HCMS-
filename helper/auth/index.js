@@ -1011,7 +1011,7 @@ class authHelper {
                         const validate = checkValidate[i]?.message;
                         msgvalidate.push({ validate })
                     }
-                    // return res.status(400).json({ message: 'error', error_validate: msgvalidate })
+
                     return resolve({error:true, result:{essage: 'error', error_validate: msgvalidate }})
                 }
 
@@ -1026,8 +1026,9 @@ class authHelper {
                 if(!MitraIdValidate) return resolve({error:true, result:{message:'mitra_id invalid'}})
 
                 // check password 
-                if (data?.body?.confirm_password !== data?.body?.password) return res.status(400).json({ message: 'password dan confirm_password tidak sama' })
+                if (data?.body?.confirm_password !== data?.body?.password) return resolve({ error: true, result: { message: 'password dan confirm_password tidak sama' } })
 
+                    
                 // required cv
                 if (data?.files?.curriculum_vitae?.length < 1) return resolve({ error: true, result: { message: 'curriculum vitae is required' } })
                 // required photo
