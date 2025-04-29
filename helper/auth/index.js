@@ -1026,7 +1026,7 @@ class authHelper {
                 if(!MitraIdValidate) return resolve({error:true, result:{message:'mitra_id invalid'}})
 
                 // check password 
-                if (req?.body?.confirm_password !== req?.body?.password) return res.status(400).json({ message: 'password dan confirm_password tidak sama' })
+                if (data?.body?.confirm_password !== data?.body?.password) return res.status(400).json({ message: 'password dan confirm_password tidak sama' })
 
                 // required cv
                 if (data?.files?.curriculum_vitae?.length < 1) return resolve({ error: true, result: { message: 'curriculum vitae is required' } })
