@@ -1019,7 +1019,7 @@ class authHelper {
                 const MitraIdValidate= await mitra.findOne({
                     where:{
                         id:data?.body?.mitra_id,
-                        is_active:0,
+                        is_active:1,
                     }
                 })
 
