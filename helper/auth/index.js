@@ -832,7 +832,7 @@ class authHelper {
                     password: sha256(passwordGenerate),
                     role: 'jobseeker',
                     photo: data.files.photo ? configEnv.base_url + data.files.photo?.[0].path : null,
-                    mitra_id: data?.decoded?.mitraId
+                    mitra_id: data?.decoded?.mitraId ?? data.body.mitra_id
                 }
 
                 // create to users
