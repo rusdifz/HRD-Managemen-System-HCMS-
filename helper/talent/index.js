@@ -1,4 +1,6 @@
 const models = require("../../models/index.js");
+const MasterDataHelper = require("../../helper/master_data/filter_data.js");
+
 const moment = require("moment");
 const { v4: uuidv4 } = require("uuid");
 const Sequelize = require("sequelize");
@@ -12,6 +14,9 @@ class talentHelper {
   static talentGet(data) {
     return new Promise(async (resolve, reject) => {
       try {
+        const page = Number(data?.queries?.paginate);
+        const perPage = Number(data?.queries?.limit);
+
         const whereClause = {
           mitra_id: data?.decoded?.mitraId,
         };
@@ -56,93 +61,102 @@ class talentHelper {
           }
         }
 
-        const getList = await models["users"].findAll({
-          where: whereClause,
-          include: [
-            {
-              model: models["job_seeker"],
-              as: "data_job_seeker",
-              where: whereJobSeeker,
-              attributes: [
-                "id",
-                "place_birth",
-                "date_birth",
-                "linkedin",
-                "handphone",
-                "residential_address",
-                "address_on_identity_card",
-                "marital_status",
-                "identity_number",
-                "npwp_number",
-                "bpjskes",
-                "bpjstik",
-                "bank_account_number",
-                "work_position",
-                "salary_exspectation",
-                "bootcamp",
-              ],
-            },
-            {
-              model: models["experience_job_seeker"],
-              as: "data_experience",
-              attributes: [
-                "department",
-                "company_name",
-                "employment_contract",
-                "start_working",
-                "end_working",
-                "location",
-              ],
-            },
-            {
-              model: models["education_job_seeker"],
-              as: "data_education",
-              where: whereEducaton,
+        const [getList, countAllRows] = await Promise.all([
+          models["users"].findAll({
+            where: whereClause,
+            include: [
+              {
+                model: models["job_seeker"],
+                as: "data_job_seeker",
+                where: whereJobSeeker,
+                attributes: [
+                  "id",
+                  "place_birth",
+                  "date_birth",
+                  "linkedin",
+                  "handphone",
+                  "residential_address",
+                  "address_on_identity_card",
+                  "marital_status",
+                  "identity_number",
+                  "npwp_number",
+                  "bpjskes",
+                  "bpjstik",
+                  "bank_account_number",
+                  "work_position",
+                  "salary_exspectation",
+                  "bootcamp",
+                ],
+              },
+              {
+                model: models["experience_job_seeker"],
+                as: "data_experience",
+                attributes: [
+                  "department",
+                  "company_name",
+                  "employment_contract",
+                  "start_working",
+                  "end_working",
+                  "location",
+                ],
+              },
+              {
+                model: models["education_job_seeker"],
+                as: "data_education",
+                where: whereEducaton,
 
-              attributes: [
-                "institute_name",
-                "degree",
-                "education_program",
-                "start_study",
-                "end_study",
-                "ipk",
-              ],
-              order: [["start_working", "asc"]],
-              // limit: 1
+                attributes: [
+                  "institute_name",
+                  "degree",
+                  "education_program",
+                  "start_study",
+                  "end_study",
+                  "ipk",
+                ],
+                order: [["start_working", "asc"]],
+                // limit: 1
+              },
+              {
+                model: models["certificate_job_seeker"],
+                as: "data_certificate",
+                attributes: [
+                  "certificate_name",
+                  "organizer",
+                  "scores",
+                  "certificate_year",
+                ],
+              },
+              {
+                model: models["document_job_seeker"],
+                as: "data_document",
+                attributes: [
+                  "curriculum_vitae",
+                  "photo",
+                  "ktp",
+                  "kk",
+                  "npwp",
+                  "bpjs",
+                ],
+              },
+            ],
+            attributes: [
+              "id",
+              "name",
+              "email",
+              "photo",
+              "is_status",
+              "created_at",
+            ],
+            order: [["id", "DESC"]],
+          }),
+          models["users"].count({
+            where: {
+              mitra_id: { [Op.ne]: null },
+              role: "jobseeker",
+              is_status: "active",
             },
-            {
-              model: models["certificate_job_seeker"],
-              as: "data_certificate",
-              attributes: [
-                "certificate_name",
-                "organizer",
-                "scores",
-                "certificate_year",
-              ],
-            },
-            {
-              model: models["document_job_seeker"],
-              as: "data_document",
-              attributes: [
-                "curriculum_vitae",
-                "photo",
-                "ktp",
-                "kk",
-                "npwp",
-                "bpjs",
-              ],
-            },
-          ],
-          attributes: [
-            "id",
-            "name",
-            "email",
-            "photo",
-            "is_status",
-            "created_at",
-          ],
-          order: [["id", "DESC"]],
-        });
+          }),
+        ]);
 
         if (!getList)
           return resolve({
@@ -212,12 +226,32 @@ class talentHelper {
           }
 
           arrData.push(objData);
-          // console.log(objData)
+        }
+
+        const filterMasterData = await MasterDataHelper.filterMasterData();
+
+        const count = countAllRows / perPage;
+        let paginate = [];
+
+        for (let i = 0; i < count; i++) {
+          const element = i + 1;
+          paginate.push(element);
         }
 
         return resolve({
           error: null,
-          result: { message: "success", data: arrData },
+          result: {
+            message: "success",
+            data: arrData,
+            paginate: paginate,
+            is_page: page,
+            master_data: {
+              job_specialist: filterMasterData.masterJobSpecialist,
+              education: filterMasterData.masterEducation,
+              experience: filterMasterData.masterExperience,
+              competence: filterMasterData.masterCompetenceTest,
+            },
+          },
         });
       } catch (error) {
         reject(error);
@@ -633,78 +667,8 @@ class talentHelper {
         const page = Number(data?.queries?.paginate);
         const perPage = Number(data?.queries?.limit);
 
-        // get master education
-        const getMasterJobSpecialist = await models[
-          "master_job_specialists"
-        ].findAll({
-          where: {
-            status: "Active",
-          },
-          attributes: ["id", "job_specialist_name"],
-          order: [["job_specialist_name", "asc"]],
-        });
-
-        //get master education
-        const getMasterEducation = await models["master_education"].findAll({
-          where: {
-            status: "Active",
-          },
-          attributes: ["id", "education_name"],
-          order: [["education_name", "asc"]],
-        });
-
-        // master experience
-        const getMasterExperience = [
-          {
-            id: "02",
-            experience_name: "0 - 2 Tahun",
-          },
-          {
-            id: "24",
-            experience_name: "2 - 4 Tahun",
-          },
-          {
-            id: "46",
-            experience_name: "4 - 6 Tahun",
-          },
-          {
-            id: "6",
-            experience_name: "Lebih Dari 6 Tahun",
-          },
-        ];
-
-        // master experience
-        const getCompetenceTest = [
-          {
-            id: "060",
-            experience_name: "0 - 60",
-          },
-          {
-            id: "6675",
-            experience_name: "66 - 75",
-          },
-          {
-            id: "7685",
-            experience_name: "76 - 85",
-          },
-          {
-            id: "86100",
-            experience_name: "86 - 100",
-          },
-        ];
-
-        // get pretest modul parent
-        const getPretestModulParent = await models["freetest_modul"].findAll({
-          where: {
-            job_specialist_id: { [Op.ne]: null },
-          },
-          include: [
-            {
-              model: models["pretest_modul_detail"],
-              as: "data_detail_modul",
-            },
-          ],
-        });
+        //get master job specialist, get master education, master experience, master CompetenceTest  get pretest modul parent
+        const masterData = await MasterDataHelper.filterMasterData();
 
         const whereClause = {
           mitra_id: { [Op.ne]: null },
@@ -721,12 +685,12 @@ class talentHelper {
         }
 
         if (data?.queries?.education_id) {
-          const filterEducation = getMasterEducation.find(
-            (sorrEducation) =>
-              sorrEducation?.id == Number(data?.queries?.education_id)
-          );
+          if (masterData.masterEducation) {
+            const filterEducation = masterData.masterEducation.find(
+              (sorrEducation) =>
+                sorrEducation?.id == Number(data?.queries?.education_id)
+            );
 
-          if (getMasterEducation) {
             whereEducaton.degree = {
               [Op.like]: `%${filterEducation?.education_name}%`,
             };
@@ -734,130 +698,128 @@ class talentHelper {
         }
 
         if (data?.queries?.job_specialist_id) {
-          const filterSpecialist = getMasterJobSpecialist.find(
-            (sortJobSpecilialist) =>
-              sortJobSpecilialist?.id ==
-              Number(data?.queries?.job_specialist_id)
-          );
+          if (masterData.masterJobSpecialist) {
+            const filterSpecialist = masterData.masterJobSpecialist.find(
+              (sortJobSpecilialist) =>
+                sortJobSpecilialist?.id ==
+                Number(data?.queries?.job_specialist_id)
+            );
 
-          if (getMasterJobSpecialist) {
             whereJobSeeker.work_position = {
               [Op.like]: `%${filterSpecialist?.job_specialist_name}%`,
             };
           }
         }
 
-        // get traking job
-        const getTrackingJob = await models["apply_job"].findAll({
-          where: {
-            selection_path: "selection",
-          },
-        });
+        // get traking job,  get score, getList and count all data
+        const [getTrackingJob, getScore, getList, countAllRows] =
+          await Promise.all([
+            models["apply_job"].findAll({
+              where: {
+                selection_path: "selection",
+              },
+            }),
+            models["apply_job_score"].findAll({
+              where: {
+                job_post_id: null,
+              },
+            }),
+            models["users"].findAll({
+              where: whereClause,
+              include: [
+                {
+                  model: models["job_seeker"],
+                  as: "data_job_seeker",
+                  where: whereJobSeeker,
+                  attributes: [
+                    "id",
+                    "place_birth",
+                    "date_birth",
+                    "linkedin",
+                    "handphone",
+                    "residential_address",
+                    "address_on_identity_card",
+                    "marital_status",
+                    "identity_number",
+                    "npwp_number",
+                    "bpjskes",
+                    "bpjstik",
+                    "bank_account_number",
+                    "work_position",
+                    "salary_exspectation",
+                    "bootcamp",
+                  ],
+                },
+                {
+                  model: models["experience_job_seeker"],
+                  as: "data_experience",
+                  attributes: [
+                    "department",
+                    "company_name",
+                    "employment_contract",
+                    "start_working",
+                    "end_working",
+                    "location",
+                  ],
+                },
+                {
+                  model: models["education_job_seeker"],
+                  as: "data_education",
+                  where: whereEducaton,
 
-        // get score
-        const getScore = await models["apply_job_score"].findAll({
-          where: {
-            job_post_id: null,
-          },
-        });
-
-        const getList = await models["users"].findAll({
-          where: whereClause,
-          include: [
-            {
-              model: models["job_seeker"],
-              as: "data_job_seeker",
-              where: whereJobSeeker,
+                  attributes: [
+                    "institute_name",
+                    "degree",
+                    "education_program",
+                    "start_study",
+                    "end_study",
+                    "ipk",
+                  ],
+                  order: [["start_working", "asc"]],
+                  // limit: 1
+                },
+                {
+                  model: models["certificate_job_seeker"],
+                  as: "data_certificate",
+                  attributes: [
+                    "certificate_name",
+                    "organizer",
+                    "scores",
+                    "certificate_year",
+                  ],
+                },
+                {
+                  model: models["document_job_seeker"],
+                  as: "data_document",
+                  attributes: [
+                    "curriculum_vitae",
+                    "photo",
+                    "ktp",
+                    "kk",
+                    "npwp",
+                    "bpjs",
+                  ],
+                },
+              ],
+              limit: perPage,
+              offset: (page - 1) * perPage,
               attributes: [
                 "id",
-                "place_birth",
-                "date_birth",
-                "linkedin",
-                "handphone",
-                "residential_address",
-                "address_on_identity_card",
-                "marital_status",
-                "identity_number",
-                "npwp_number",
-                "bpjskes",
-                "bpjstik",
-                "bank_account_number",
-                "work_position",
-                "salary_exspectation",
-                "bootcamp",
-              ],
-            },
-            {
-              model: models["experience_job_seeker"],
-              as: "data_experience",
-              attributes: [
-                "department",
-                "company_name",
-                "employment_contract",
-                "start_working",
-                "end_working",
-                "location",
-              ],
-            },
-            {
-              model: models["education_job_seeker"],
-              as: "data_education",
-              where: whereEducaton,
-
-              attributes: [
-                "institute_name",
-                "degree",
-                "education_program",
-                "start_study",
-                "end_study",
-                "ipk",
-              ],
-              order: [["start_working", "asc"]],
-              // limit: 1
-            },
-            {
-              model: models["certificate_job_seeker"],
-              as: "data_certificate",
-              attributes: [
-                "certificate_name",
-                "organizer",
-                "scores",
-                "certificate_year",
-              ],
-            },
-            {
-              model: models["document_job_seeker"],
-              as: "data_document",
-              attributes: [
-                "curriculum_vitae",
+                "name",
+                "email",
                 "photo",
-                "ktp",
-                "kk",
-                "npwp",
-                "bpjs",
+                "is_status",
+                "created_at",
               ],
-            },
-          ],
-          limit: perPage,
-          offset: (page - 1) * perPage,
-          attributes: [
-            "id",
-            "name",
-            "email",
-            "photo",
-            "is_status",
-            "created_at",
-          ],
-        });
-
-        // count all data
-        const countAllRows = await models["users"].count({
-          where: {
-            mitra_id: { [Op.ne]: null },
-            role: "jobseeker",
-            is_status: "active",
-          },
-        });
+            }),
+            models["users"].count({
+              where: {
+                mitra_id: { [Op.ne]: null },
+                role: "jobseeker",
+                is_status: "active",
+              },
+            }),
+          ]);
 
         const summary = {
           total_active_talent: countAllRows, //talent mitra active
@@ -950,17 +912,18 @@ class talentHelper {
             }
           }
 
-          const jobSpecialistUsers = getMasterJobSpecialist.find(
+          const jobSpecialistUsers = masterData.masterJobSpecialist.find(
             (jobSpecialisDatas) =>
               jobSpecialisDatas?.job_specialist_name ===
               getList[a]?.data_job_seeker[0]?.work_position
           );
 
           // ger pretest modul
-          const pretestModulParentUser = getPretestModulParent.filter(
-            (pretestParent) =>
-              pretestParent?.job_specialist_id == jobSpecialistUsers?.id
-          );
+          const pretestModulParentUser =
+            masterData.masterPretestModulParent.filter(
+              (pretestParent) =>
+                pretestParent?.job_specialist_id == jobSpecialistUsers?.id
+            );
 
           let sumScore = 0;
           if (pretestModulParentUser?.length > 0) {
@@ -1006,7 +969,7 @@ class talentHelper {
         let startExamFilter = 0;
         let endExamFilter = 0;
         if (data?.queries?.education_id) {
-          EducationFilter = getMasterEducation.find(
+          EducationFilter = masterData.masterEducation.find(
             (educationFinds) =>
               educationFinds?.id == Number(data?.queries?.education_id)
           );
@@ -1083,6 +1046,7 @@ class talentHelper {
 
         const count = countAllRows / perPage;
         let paginate = [];
+
         for (let i = 0; i < count; i++) {
           const element = i + 1;
           paginate.push(element);
@@ -1096,10 +1060,10 @@ class talentHelper {
               paginate: paginate,
               is_page: page,
               master_data: {
-                job_specialist: getMasterJobSpecialist,
-                education: getMasterEducation,
-                experience: getMasterExperience,
-                competence: getCompetenceTest,
+                job_specialist: masterData.masterJobSpecialist,
+                education: masterData.masterEducation,
+                experience: masterData.masterExperience,
+                competence: masterData.masterCompetenceTest,
               },
               summary: summary,
               talent_list: fixData,
