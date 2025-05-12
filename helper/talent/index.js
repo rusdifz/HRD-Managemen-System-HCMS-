@@ -242,14 +242,16 @@ class talentHelper {
           error: null,
           result: {
             message: "success",
-            data: arrData,
-            paginate: paginate,
-            is_page: page,
-            master_data: {
-              job_specialist: filterMasterData.masterJobSpecialist,
-              education: filterMasterData.masterEducation,
-              experience: filterMasterData.masterExperience,
-              competence: filterMasterData.masterCompetenceTest,
+            data: {
+              data: arrData,
+              paginate: paginate,
+              is_page: page,
+              master_data: {
+                job_specialist: filterMasterData.masterJobSpecialist,
+                education: filterMasterData.masterEducation,
+                experience: filterMasterData.masterExperience,
+                competence: filterMasterData.masterCompetenceTest,
+              },
             },
           },
         });
